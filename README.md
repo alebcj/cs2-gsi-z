@@ -12,6 +12,12 @@
 
 ---
 
+> ⚠️ **Upgrading from 1.x?** The 2.0 release was a full TypeScript rewrite with
+> new event payload shapes and a `DifferManager`-based extension model. See
+> [`CHANGELOG.md`](./CHANGELOG.md) for the migration checklist.
+
+---
+
 ## ⚡ 30-Second Setup
 
 ```bash
