@@ -4,7 +4,7 @@ All notable changes to `cs2-gsi-z` are documented here. Format inspired
 by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — `v2.1.0`
+## [2.1.0] — 2026-04-19
 
 ### Added
 
