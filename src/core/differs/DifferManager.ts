@@ -6,8 +6,18 @@ export class DifferManager {
   public differs: DifferBase<ModelBase>[] = [];
 
   /**
-   * Registers a differ to be used later.
-   * @param {DifferBase} differ */
+   * Registers an additional differ. Use this to extend the default set of
+   * differs with custom logic — e.g. a bespoke bomb-defusing detector or a
+   * GSI field the library does not yet surface.
+   *
+   * @example
+   * import { GsiService } from 'cs2-gsi-z';
+   * import { MyCustomDiffer } from './my-custom-differ';
+   *
+   * const gsi = new GsiService();
+   * gsi.differManager.register(new MyCustomDiffer());
+   * gsi.start();
+   */
   register(differ: DifferBase<ModelBase>) {
     this.differs.push(differ);
   }

@@ -42,8 +42,8 @@ export class RoundDiffer extends DifferBase<Round> {
       }
     }
 
-    const prevWinTeam = this.getFieldSafe('round.win_team', prev, this.previously);
-    const currWinTeam = this.getFieldSafe('round.win_team', curr, this.added);
+    const prevWinTeam = this.getFieldSafe('round.winner', prev, this.previously);
+    const currWinTeam = this.getFieldSafe('round.winner', curr, this.added);
 
     if (prevWinTeam !== currWinTeam) {
       this.logger.log(`🏆 Change of win_team: ${prevWinTeam} → ${currWinTeam}`);

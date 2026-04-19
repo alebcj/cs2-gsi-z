@@ -16,7 +16,7 @@ export class AllPlayersDiffer extends DifferBase<AllPlayers> {
   constructor({ logger = null }: AllPlayersDifferOptions = {}) {
     super();
 
-    this.logger = (logger ?? { child: (_: string) => console }).child('PlayerDiffer');
+    this.logger = (logger ?? { child: (_: string) => console }).child('AllPlayersDiffer');
     this.logger.log('⚙️ instantiated correctly.');
   }
 
@@ -84,14 +84,13 @@ export class AllPlayersDiffer extends DifferBase<AllPlayers> {
       const steamid = path.split('.')[2] as STEAMID64;
 
       if (Vector3D.isVector3D(prevVal) && Vector3D.isVector3D(currVal)) {
-        // Both are Vector3D, compare
         if (prevVal.x === currVal.x && prevVal.y === currVal.y && prevVal.z === currVal.z) {
-          continue; // No change
-        } else {
-            this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
-            this.emitWithContext(emitter, event, steamid, { previous: prevVal, current: currVal });
-            this.emitWithContext(emitter, `${event}@${steamid}`, { previous: prevVal, current: currVal });
+          continue;
         }
+        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.emitWithContext(emitter, event, steamid, { previous: prevVal, current: currVal });
+        this.emitWithContext(emitter, `${event}@${steamid}`, { previous: prevVal, current: currVal });
+        continue;
       }
 
       if (prevVal !== currVal) {

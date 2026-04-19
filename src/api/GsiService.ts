@@ -19,7 +19,15 @@ export class GsiService extends EventEmitter<EventMap> {
   private logger: Logger | Console;
   private httpPort: number;
   public readonly listener: GsiListener;
-  private differManager: DifferManager;
+  /**
+   * Exposed so consumers can register custom differs. Read-only: do not
+   * reassign, but calling `.register()` / `.differs` is supported.
+   *
+   * @example
+   * const gsi = new GsiService();
+   * gsi.differManager.register(new MyCustomDiffer());
+   */
+  public readonly differManager: DifferManager;
   private updateHandler: GsiUpdateHandler;
 
   /**

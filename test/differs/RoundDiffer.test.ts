@@ -23,9 +23,7 @@ describe('RoundDiffer', () => {
       expect(onPhase).toHaveBeenCalledWith({ previous: RoundPhase.Live, current: RoundPhase.Over });
     });
 
-    // TODO(B6): currently dead code — RoundDiffer looks up 'round.win_team' but the Round
-    // model exposes the parsed value as 'winner'. Fix lands in Phase 2 alongside B2/B3/B5.
-    it.skip('emits round:won and round:ended when the round is decided', () => {
+    it('emits round:won and round:ended when the round is decided', () => {
       const differ = new RoundDiffer();
       const emitter = new EventEmitter<EventMap>();
       const onWon = vi.fn();
@@ -77,10 +75,7 @@ describe('RoundDiffer', () => {
       expect(onStarted).toHaveBeenCalledOnce();
     });
 
-    // TODO(B6): enable once RoundDiffer reads round.winner (see skipped test above).
-    // After the fix, this transition should re-emit round:won with previous 'T' → current null
-    // because the win_team value flips back on freezetime_next.
-    it.skip('emits round:won when win_team clears on the next freezetime', () => {
+    it('emits round:won when win_team clears on the next freezetime', () => {
       const differ = new RoundDiffer();
       const emitter = new EventEmitter<EventMap>();
       const onWon = vi.fn();
