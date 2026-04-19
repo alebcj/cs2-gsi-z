@@ -4,32 +4,41 @@
   "description": "A modern, modular, and event-driven Game State Integration (GSI) handler for **Counter-Strike 2**, built with bun.sh and intercompatible with Node.js.",
   "exports": {
     ".": {
-      "import": {
-        "default": "./dist/esm/index.js"
-      },
-      "require": {
-        "default": "./dist/cjs/index.js"
-      },
-      "types": {
-        "default": "./src/index.ts"
-      }
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
     }
   },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
   "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "concurrently \"bun run build-cjs\" \"bun run build-esm\"",
-    "build-cjs": "bun build ./src/index.ts --outdir ./dist/cjs --target node --external ws --declaration --format cjs",
-    "build-esm": "bun build ./src/index.ts --outdir ./dist/esm --target node --packages external --declaration",
+    "build": "concurrently \"bun run build-cjs\" \"bun run build-esm\" \"bun run build:declaration\"",
+    "build-cjs": "bun build ./src/index.ts --outdir ./dist/cjs --target node --external ws --format cjs",
+    "build-esm": "bun build ./src/index.ts --outdir ./dist/esm --target node --packages external",
     "build-esm:declaration": "tsc ./src/index.ts --emitDeclarationOnly --declaration --esModuleInterop --target es2022 --moduleResolution bundler --module es2022 --outFile ./dist/esm/index.js",
     "build-cjs:declaration": "tsc ./src/index.ts --emitDeclarationOnly --declaration --esModuleInterop --target es2022 --moduleResolution bundler --module es2022 --outFile ./dist/cjs/index.js",
     "build:declaration": "concurrently \"bun run build-esm:declaration\" \"bun run build-cjs:declaration\"",
-    "dev": "concurrently \"bun run dev-node\" \"bun run dev-bun\"",
+    "dev": "concurrently \"bun run dev-cjs\" \"bun run dev-esm\"",
     "dev-cjs": "bun build ./src/index.ts --outdir ./dist/cjs --target node --packages external --format cjs --watch",
     "dev-esm": "bun build ./src/index.ts --outdir ./dist/esm --target node --packages external --watch",
     "demo": "bun ./demo/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "record": "bun run test/fixtures/recorder.ts"
+    "record": "bun run test/fixtures/recorder.ts",
+    "lint": "eslint src",
+    "format": "prettier --write src",
+    "prepublishOnly": "bun run build && bun run test"
   },
   "keywords": [
     "cs2",
@@ -55,6 +64,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/alebcj/cs2-gsi-z.git"
+  },
+  "homepage": "https://github.com/alebcj/cs2-gsi-z#readme",
+  "bugs": {
+    "url": "https://github.com/alebcj/cs2-gsi-z/issues"
   },
   "license": "MIT",
   "devDependencies": {
