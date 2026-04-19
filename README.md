@@ -12,6 +12,28 @@
 
 ---
 
+## ⚡ 30-Second Setup
+
+```bash
+bun add cs2-gsi-z   # or: npm install cs2-gsi-z
+```
+
+```ts
+import { GsiService, EVENTS } from 'cs2-gsi-z';
+
+const gsi = new GsiService({ httpPort: 3000 });
+gsi.on(EVENTS.player.killsChanged, ({ previous, current }) => {
+  console.log(`kills: ${previous} → ${current}`);
+});
+gsi.start();
+```
+
+Then drop [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg) into your CS2 `cfg/` folder and launch the game. That's it.
+
+See [Quick Start](#-quick-start) below for a generated-vs-static `.cfg` choice and more context, or jump to [Supported Events](#-supported-events) for the full event surface.
+
+---
+
 ## 📖 Project Overview
 
 `cs2-gsi-z` is an advanced event processing library for Counter-Strike 2 Game State Integration (GSI) data.
@@ -71,24 +93,33 @@ Whether you're building a companion HUD, tournament backend, stream overlay, or 
 
 ### Prerequisites
 
-To receive data from CS2, you must set up a Game State Integration (GSI) configuration file.
-*Reference:  [Valve Developer Wiki — Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration)*
+To receive data from CS2 you need a Game State Integration (GSI) configuration file in:
 
+```
+Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg/
+```
 
-Or you can simply generate a valid GSI configuration file automatically using the included helper in this library:
+The filename must start with `gamestate_integration_` and end with `.cfg`.
+
+*Reference: [Valve Developer Wiki — Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration)*
+
+**Option 1 — Static copy-paste (fastest):**
+
+Copy [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg) from this repo into your CS2 `cfg/` folder. Done — next CS2 launch starts posting GSI data to `http://localhost:3000`.
+
+**Option 2 — Generate at runtime:**
 
 ```ts
 import { GSIConfigWriter } from 'cs2-gsi-z';
 
-// Generate the config file on your desktop
-const configPath = GSIConfigWriter.generate({
+const cfg = GSIConfigWriter.generate({
   name: 'cs2-gsi-z',
-  uri: 'http://localhost:3000'
+  uri: 'http://localhost:3000',
 });
 
-console.log(`Config file created at: ${configPath}`);
+// GSIConfigWriter returns the .cfg content as a string — write it to disk
+// at a location of your choice, then move it into the CS2 cfg directory.
 ```
-*Remember to move the generated **.cfg** file to your CS2 cfg directory*
 
 ### Installation
 
@@ -159,7 +190,70 @@ Each emitted event includes:
 
 You can further implement your own differs using the `DifferBase` class shown in the [Extending with Custom Differs](#-extending-with-custom-differs) section.
 
-You can also subscribe to specific players or grenades by appending `@` followed by the player's SteamID64 or grenade ID.
+You can also subscribe to specific players or grenades by appending `@` followed by the player's SteamID64 or grenade ID:
+
+```ts
+// Fires for any player's kill count changing.
+gsi.on(EVENTS.allPlayers.killsChanged, (steamid, { previous, current }) => {
+  console.log(`${steamid}: ${previous} → ${current}`);
+});
+
+// Fires only when this specific player's kill count changes.
+gsi.on(`${EVENTS.allPlayers.killsChanged}@76561198000000001`, ({ previous, current }) => {
+  console.log(`tracked player: ${previous} → ${current}`);
+});
+```
+
+---
+
+## 🔐 GSI semantics you need to know
+
+### The `player.*` events report the *observed* player, not the local one
+
+When you die, spectate, or enter freezetime, the CS2 HUD cycles through teammates — and every camera flip mutates the entire `player.*` block. A naive consumer that reacts to `player:killsChanged` as "local player got a kill" will fire on every flip and record impossible 17+ kill streaks.
+
+Use the exported `isLocalPlayer()` helper to guard every reaction that assumes `player` is local:
+
+```ts
+import { GsiService, EVENTS, isLocalPlayer } from 'cs2-gsi-z';
+
+const gsi = new GsiService();
+let lastLocal = true;
+
+// The raw-payload escape hatch (see next section) is the easiest way to
+// keep a current "is the HUD showing me?" signal.
+gsi.listener.on('gsiUpdate', (raw) => {
+  lastLocal = isLocalPlayer(raw);
+});
+
+gsi.on(EVENTS.player.killsChanged, ({ previous, current }) => {
+  if (!lastLocal) return; // observer flip, not our kill
+  handleLocalKill(previous, current);
+});
+
+gsi.start();
+```
+
+### Escape hatch: raw GSI payload access
+
+Sometimes you need to read a field the library doesn't surface yet, or you need the exact JSON Valve sent. The HTTP listener is exposed as `gsi.listener`:
+
+```ts
+import { GsiService } from 'cs2-gsi-z';
+
+const gsi = new GsiService();
+
+gsi.listener.on('gsiUpdate', (raw) => {
+  // raw is the full parsed GSI payload Valve just POSTed.
+  // Good for: debugging, logging sessions, reading fields the differs
+  // haven't been taught about yet, or implementing your own detector.
+  console.log(raw.phase_countdowns?.phase_ends_in);
+});
+
+gsi.start();
+```
+
+If you find yourself reaching for this often for a specific field, consider [writing a custom differ](#-extending-with-custom-differs) — it makes the value a first-class event.
 
 ---
 
@@ -178,20 +272,26 @@ The `DifferManager`:
 
 ## 🎯 Extending with Custom Differs
 
-Register your own differ easily:
+Register your own differ easily. `differManager` is `public readonly` on the service — you can call `.register(...)` at any time before `.start()`:
 
 ```ts
-class customDiffer extends DifferBase<Map> {
-  diff(prev, curr, emitter, options?) {
-    const p = prev?.map?.team_t;
-    const c = curr.map?.team_t;
-    if (p && c && p.score !== c.score) {
-      emitter.emit('map:teamTScoreChanged', { previous: p.score, current: c.score });
+import { GsiService, DifferBase, type GameState, type EmitterContext } from 'cs2-gsi-z';
+
+class MyCustomDiffer extends DifferBase<any> {
+  protected logger = console;
+
+  diff(prev: GameState, curr: GameState, emitter: EmitterContext) {
+    const p = prev?.map?.teamT?.score;
+    const c = curr?.map?.teamT?.score;
+    if (p !== c) {
+      emitter.emit('map:teamTScoreChanged', { previous: p, current: c });
     }
   }
-};
+}
 
-gsiService.differManager.registerDiffer(new customDiffer);
+const gsi = new GsiService();
+gsi.differManager.register(new MyCustomDiffer());
+gsi.start();
 ```
 
 ---
