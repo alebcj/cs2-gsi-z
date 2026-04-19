@@ -38,6 +38,7 @@ export { GrenadeList } from './models/grenades/GrenadeList';
 export { Logger, LEVELS } from './utils/Logger';
 export { applyDelta } from './utils/applyDelta';
 export { GSIConfigWriter } from './utils/GSIConfigWriter';
+export { isLocalPlayer, type HasSteamIds } from './utils/isLocalPlayer';
 
 // 🎯 Core - Differs
 export { DifferManager } from './core/differs/DifferManager';

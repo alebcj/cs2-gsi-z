@@ -82,6 +82,22 @@ export class GsiService extends EventEmitter<EventMap> {
   }
 
   /**
+   * Changes the log verbosity at runtime. Because child loggers share the
+   * parent's state (see {@link Logger.child}), a single call cascades to
+   * every differ, the listener, and the update handler.
+   *
+   * @example
+   * import { GsiService, LEVELS } from 'cs2-gsi-z';
+   * const gsi = new GsiService();
+   * gsi.setLogLevel(LEVELS.WARN); // silence per-tick diff logs in production
+   */
+  setLogLevel(level: LEVELS) {
+    if (this.logger instanceof Logger) {
+      this.logger.setLevel(level);
+    }
+  }
+
+  /**
    * Stops the GSI service and cleans up resources.
    */
   stop() {

@@ -6,10 +6,12 @@ import { EventMap } from "../../constants/events";
 
 export type EmitterContext = EventEmitter<EventMap>;
 
-export interface DiffOptions {
-  previously?: GameState;
-  added?: GameState;
-}
+/**
+ * Reserved options bag passed to every differ's `diff()` call. Currently
+ * empty; kept as a named type so future additions (e.g. suppress-initial
+ * flags, partial diffs) don't require broadening every differ signature.
+ */
+export interface DiffOptions {}
 
 export abstract class DifferBase<T extends ModelBase> {
   protected previously: GameState | null;

@@ -121,6 +121,25 @@ export const EVENTS = /* * @type {GsiEvents} */ {
     phaseEndsInChanged: "phaseCountdowns:phaseEndsInChanged",
   },
 
+  /**
+   * Events related to *every* player in the match (not just the observed
+   * HUD player). Each event fires twice: once on the non-scoped channel
+   * `allPlayers:<name>` with the payload `(steamid, comparison)`, and once
+   * on a **scoped channel** `allPlayers:<name>@<STEAMID64>` with just
+   * `(comparison)`. Subscribe to the scoped channel to filter by player
+   * without re-implementing the filter in your handler.
+   *
+   * @example
+   * // Non-scoped: listens for any player's kill count changing.
+   * gsi.on(EVENTS.allPlayers.killsChanged, (steamid, { previous, current }) => {
+   *   console.log(`${steamid}: ${previous} → ${current}`);
+   * });
+   *
+   * // Scoped: only fires when *this* player's kill count changes.
+   * gsi.on(`${EVENTS.allPlayers.killsChanged}@76561198000000001`, ({ previous, current }) => {
+   *   console.log(`my tracked player: ${previous} → ${current}`);
+   * });
+   */
   allPlayers: {
     joined: "allPlayers:joined",
     left: "allPlayers:left",
