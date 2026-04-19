@@ -1,36 +1,39 @@
 {
-  "description": "Local player dies and the HUD switches to spectate a teammate. The 'player' node steamid changes from local to teammate, and matchStats.kills jumps to teammate's count. Reproduces the bug where MultikillRule treated the observer flip as a giant kill streak.",
+  "name": "spectator-flip-to-teammate",
+  "description": "Local player dies and the HUD switches to spectate a teammate. The 'player' node steamid changes from local to teammate, and matchStats.kills jumps to teammate's count. Reproduces the bug where MultikillRule treated the observer flip as a giant kill streak. See O:/learnings/cs2-gsi-spectator-flip.md.",
   "local_steamid": "76561198000000001",
-  "prev": {
-    "provider": {
-      "name": "Counter-Strike: Global Offensive",
-      "appid": 730,
-      "version": 14000,
-      "steamid": "76561198000000001",
-      "timestamp": 1700000000
+  "payloads": {
+    "prev": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000000
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "local",
+        "team": "T",
+        "activity": "playing",
+        "match_stats": { "kills": 9, "assists": 5, "deaths": 13, "mvps": 2, "score": 22 }
+      }
     },
-    "player": {
-      "steamid": "76561198000000001",
-      "name": "local",
-      "team": "T",
-      "activity": "playing",
-      "match_stats": { "kills": 9, "assists": 5, "deaths": 13, "mvps": 2, "score": 22 }
-    }
-  },
-  "curr": {
-    "provider": {
-      "name": "Counter-Strike: Global Offensive",
-      "appid": 730,
-      "version": 14000,
-      "steamid": "76561198000000001",
-      "timestamp": 1700000001
-    },
-    "player": {
-      "steamid": "76561198999999999",
-      "name": "teammate",
-      "team": "T",
-      "activity": "playing",
-      "match_stats": { "kills": 17, "assists": 8, "deaths": 9, "mvps": 3, "score": 46 }
+    "curr": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000001
+      },
+      "player": {
+        "steamid": "76561198999999999",
+        "name": "teammate",
+        "team": "T",
+        "activity": "playing",
+        "match_stats": { "kills": 17, "assists": 8, "deaths": 9, "mvps": 3, "score": 46 }
+      }
     }
   }
 }

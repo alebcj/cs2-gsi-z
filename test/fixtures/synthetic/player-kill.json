@@ -1,46 +1,50 @@
 {
+  "name": "player-kill",
   "description": "Local player scores one kill, going from 0 to 1. Minimum fields required to trigger player:killsChanged and player:scoreChanged via PlayerMatchStatsDiffer.",
-  "prev": {
-    "provider": {
-      "name": "Counter-Strike: Global Offensive",
-      "appid": 730,
-      "version": 14000,
-      "steamid": "76561198000000001",
-      "timestamp": 1700000000
-    },
-    "player": {
-      "steamid": "76561198000000001",
-      "name": "tester",
-      "team": "CT",
-      "activity": "playing",
-      "match_stats": {
-        "kills": 0,
-        "assists": 0,
-        "deaths": 0,
-        "mvps": 0,
-        "score": 0
+  "local_steamid": "76561198000000001",
+  "payloads": {
+    "prev": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000000
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "tester",
+        "team": "CT",
+        "activity": "playing",
+        "match_stats": {
+          "kills": 0,
+          "assists": 0,
+          "deaths": 0,
+          "mvps": 0,
+          "score": 0
+        }
       }
-    }
-  },
-  "curr": {
-    "provider": {
-      "name": "Counter-Strike: Global Offensive",
-      "appid": 730,
-      "version": 14000,
-      "steamid": "76561198000000001",
-      "timestamp": 1700000001
     },
-    "player": {
-      "steamid": "76561198000000001",
-      "name": "tester",
-      "team": "CT",
-      "activity": "playing",
-      "match_stats": {
-        "kills": 1,
-        "assists": 0,
-        "deaths": 0,
-        "mvps": 0,
-        "score": 2
+    "curr": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000001
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "tester",
+        "team": "CT",
+        "activity": "playing",
+        "match_stats": {
+          "kills": 1,
+          "assists": 0,
+          "deaths": 0,
+          "mvps": 0,
+          "score": 2
+        }
       }
     }
   }

@@ -1,0 +1,74 @@
+import { describe, it, expect, vi } from 'vitest';
+import { EventEmitter } from 'events';
+
+import { DifferManager } from '../../src/core/differs/DifferManager';
+import { GsiUpdateHandler } from '../../src/core/handlers/GsiUpdateHandler';
+import { PlayerMatchStatsDiffer } from '../../src/core/differs/PlayerMatchStatsDiffer';
+import { PlayerDiffer } from '../../src/core/differs/PlayerDiffer';
+import { RoundDiffer } from '../../src/core/differs/RoundDiffer';
+import { EVENTS, type EventMap } from '../../src/constants/events';
+
+import { loadFixture } from '../fixtures/loadFixture';
+
+const playerKill = loadFixture<'prev' | 'curr'>('player-kill');
+const roundFixture = loadFixture<'live' | 'over' | 'freezetime_next'>('round-phase-change');
+
+function buildHandler() {
+  const emitter = new EventEmitter<EventMap>();
+  const differManager = new DifferManager();
+  differManager.register(new PlayerDiffer());
+  differManager.register(new PlayerMatchStatsDiffer());
+  differManager.register(new RoundDiffer());
+  const handler = new GsiUpdateHandler({ logger: null, differManager, emitter });
+  return { emitter, handler };
+}
+
+describe('GsiUpdateHandler (end-to-end)', () => {
+  it('routes a single payload through all registered differs and fires player:killsChanged', () => {
+    const { emitter, handler } = buildHandler();
+    const onKills = vi.fn();
+    emitter.on(EVENTS.player.killsChanged, onKills);
+
+    // Seed with prev so the next handle() produces the expected diff.
+    handler.handle(playerKill.payloads.prev);
+    onKills.mockClear();
+
+    handler.handle(playerKill.payloads.curr);
+
+    expect(onKills).toHaveBeenCalledOnce();
+    expect(onKills).toHaveBeenCalledWith({ previous: 0, current: 1 });
+  });
+
+  it('emits round:phaseChanged when the round transitions live → over', () => {
+    const { emitter, handler } = buildHandler();
+    const onPhase = vi.fn();
+    emitter.on(EVENTS.round.phaseChanged, onPhase);
+
+    handler.handle(roundFixture.payloads.live);
+    onPhase.mockClear();
+
+    handler.handle(roundFixture.payloads.over);
+
+    // Expect exactly one transition live → over. Previous call was cleared.
+    expect(onPhase).toHaveBeenCalledOnce();
+    expect(onPhase.mock.calls[0][0].current).toBe('over');
+  });
+
+  it('survives an empty payload without throwing', () => {
+    const { handler } = buildHandler();
+    expect(() => handler.handle(null as any)).not.toThrow();
+    expect(() => handler.handle(undefined as any)).not.toThrow();
+  });
+
+  it('maintains state between calls (second identical payload emits nothing)', () => {
+    const { emitter, handler } = buildHandler();
+    const onKills = vi.fn();
+    emitter.on(EVENTS.player.killsChanged, onKills);
+
+    handler.handle(playerKill.payloads.curr);
+    onKills.mockClear();
+    handler.handle(playerKill.payloads.curr);
+
+    expect(onKills).not.toHaveBeenCalled();
+  });
+});
