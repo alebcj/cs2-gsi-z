@@ -1,0 +1,40 @@
+{
+  "description": "Round transitions from live to over (and then to freezetime as next round begins). Used to verify MultikillRule resets its in-flight streak per-round.",
+  "local_steamid": "76561198000000001",
+  "live": {
+    "provider": {
+      "name": "Counter-Strike: Global Offensive", "appid": 730, "version": 14000,
+      "steamid": "76561198000000001", "timestamp": 1700000000
+    },
+    "round": { "phase": "live" },
+    "map": { "round": 5 },
+    "player": {
+      "steamid": "76561198000000001", "name": "local", "team": "T", "activity": "playing",
+      "match_stats": { "kills": 9, "assists": 0, "deaths": 0, "mvps": 0, "score": 18 }
+    }
+  },
+  "over": {
+    "provider": {
+      "name": "Counter-Strike: Global Offensive", "appid": 730, "version": 14000,
+      "steamid": "76561198000000001", "timestamp": 1700000010
+    },
+    "round": { "phase": "over", "win_team": "T" },
+    "map": { "round": 5, "team_t": { "score": 3 } },
+    "player": {
+      "steamid": "76561198000000001", "name": "local", "team": "T", "activity": "playing",
+      "match_stats": { "kills": 9, "assists": 0, "deaths": 0, "mvps": 0, "score": 18 }
+    }
+  },
+  "freezetime_next": {
+    "provider": {
+      "name": "Counter-Strike: Global Offensive", "appid": 730, "version": 14000,
+      "steamid": "76561198000000001", "timestamp": 1700000020
+    },
+    "round": { "phase": "freezetime" },
+    "map": { "round": 6 },
+    "player": {
+      "steamid": "76561198000000001", "name": "local", "team": "T", "activity": "playing",
+      "match_stats": { "kills": 9, "assists": 0, "deaths": 0, "mvps": 0, "score": 18 }
+    }
+  }
+}

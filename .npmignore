@@ -142,6 +142,8 @@ vite.config.ts.timestamp-*
 
 /demo
 /game_data_updater
+/test
+vitest.config.ts
 .npmrc
 
 # IDE and tooling

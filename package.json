@@ -26,7 +26,10 @@
     "dev": "concurrently \"bun run dev-node\" \"bun run dev-bun\"",
     "dev-cjs": "bun build ./src/index.ts --outdir ./dist/cjs --target node --packages external --format cjs --watch",
     "dev-esm": "bun build ./src/index.ts --outdir ./dist/esm --target node --packages external --watch",
-    "demo": "bun ./demo/index.ts"
+    "demo": "bun ./demo/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "record": "bun run test/fixtures/recorder.ts"
   },
   "keywords": [
     "cs2",
