@@ -15,7 +15,7 @@ export class ProviderDiffer extends DifferBase<Provider> {
     super();
 
     this.logger = (logger ?? { child: (_: string) => console }).child('ProviderDiffer');
-    this.logger.log('⚙️ instantiated correctly.');
+    this.logger.log('instantiated correctly.');
   }
 
   /**
@@ -38,7 +38,7 @@ export class ProviderDiffer extends DifferBase<Provider> {
       const currVal = this.getFieldSafe(path, curr, this.added);
 
       if (prevVal !== currVal) {
-        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
         this.emitWithContext(emitter, event, { previous: prevVal, current: currVal });
       }
     }

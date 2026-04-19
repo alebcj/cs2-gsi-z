@@ -21,7 +21,7 @@ export class Bomb extends ModelBase {
 
     if (typeof data !== "object" || data === null) {
       console.warn(
-        "⚠️ Player constructor received invalid data, defaulting to empty object."
+        "Player constructor received invalid data, defaulting to empty object."
       );
 
       data = {};
@@ -29,7 +29,7 @@ export class Bomb extends ModelBase {
 
     if (!isSteamId64(data.player)) {
         if (typeof data.player === 'string') {
-            console.warn("⚠️ Bomb received invalid player, defaulting to unknown.");
+            console.warn("Bomb received invalid player, defaulting to unknown.");
         }
 
         data.player = "unknown";

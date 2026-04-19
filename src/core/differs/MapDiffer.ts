@@ -15,7 +15,7 @@ export class MapDiffer extends DifferBase<Map> {
     super();
 
     this.logger = (logger ?? { child: (_: string) => console }).child('MapDiffer');
-    this.logger.log('⚙️ instantiated correctly.');
+    this.logger.log('instantiated correctly.');
   }
 
   /**

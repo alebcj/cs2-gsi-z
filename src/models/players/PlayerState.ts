@@ -31,7 +31,7 @@ export class PlayerState extends ModelBase {
     super();
 
     if (typeof data !== 'object' || data === null) {
-      console.warn('⚠️ PlayerState received invalid data, defaulting to empty object.');
+      console.warn('PlayerState received invalid data, defaulting to empty object.');
 
       data = {};
     }

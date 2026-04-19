@@ -14,7 +14,7 @@ export class AllPlayers extends ModelBase {
 
     if (typeof data !== "object" || data === null) {
       console.warn(
-        "⚠️ WeaponsCollection received invalid data, defaulting to empty object."
+        "WeaponsCollection received invalid data, defaulting to empty object."
       );
 
       data = {};

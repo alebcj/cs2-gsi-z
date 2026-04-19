@@ -43,30 +43,30 @@ export class Logger {
     return chalk.gray(`[${localTime}]`);
   }
 
-  private prefix(levelLabel: string, emoji: string): string {
-    return `${chalk.blue('[CS2GSIz]')} ${chalk.magenta(this.tag)} ${chalk.bold(levelLabel)} ${emoji}`;
+  private prefix(levelLabel: string): string {
+    return `${chalk.blue('[CS2GSIz]')} ${chalk.magenta(this.tag)} ${chalk.bold(levelLabel)}`;
   }
 
   public log(message: string, ...args: any[]) {
     if (this.state.level === LEVELS.ERROR || this.state.level === LEVELS.WARN) return;
 
-    console.log(this.timestamp(), this.prefix(chalk.green('[INFO]'), '🎯'), message, ...args);
+    console.log(this.timestamp(), this.prefix(chalk.green('[INFO]')), message, ...args);
   }
 
   public verbose(message: string, ...args: any[]) {
     if (this.state.level !== LEVELS.VERBOSE) return;
 
-    console.log(this.timestamp(), this.prefix(chalk.cyan('[VERBOSE]'), '🔍'), message, ...args);
+    console.log(this.timestamp(), this.prefix(chalk.cyan('[VERBOSE]')), message, ...args);
   }
 
   public warn(message: string, ...args: any[]) {
     if (this.state.level === LEVELS.ERROR) return;
 
-    console.warn(this.timestamp(), this.prefix(chalk.yellow('[WARN]'), '⚠️'), message, ...args);
+    console.warn(this.timestamp(), this.prefix(chalk.yellow('[WARN]')), message, ...args);
   }
 
   public error(message: string, ...args: any[]) {
-    console.error(this.timestamp(), this.prefix(chalk.red('[ERROR]'), '❌'), message, ...args);
+    console.error(this.timestamp(), this.prefix(chalk.red('[ERROR]')), message, ...args);
   }
 
   public event(eventName: string, { previously, current }: { previously?: string, current?: string} = {}) {
@@ -78,13 +78,13 @@ export class Logger {
       eventInfo += ` ${chalk.cyan('(')}${chalk.red(previously)}${chalk.cyan(' → ')}${chalk.green(current)}${chalk.cyan(')')}`;
     }
 
-    console.log(this.timestamp(), chalk.magenta('[EVENT]'), chalk.yellow('🎮'), eventInfo);
+    console.log(this.timestamp(), chalk.magenta('[EVENT]'), eventInfo);
   }
 
   public raw(json: string) {
     if (this.state.level !== LEVELS.VERBOSE) return;
 
-    console.log(this.timestamp(), chalk.gray('[RAW]'), chalk.gray('📥 JSON received:'), JSON.stringify(json, null, 2));
+    console.log(this.timestamp(), chalk.gray('[RAW]'), chalk.gray('JSON received:'), JSON.stringify(json, null, 2));
   }
 
   public setLevel(newLevel: LEVELS) {

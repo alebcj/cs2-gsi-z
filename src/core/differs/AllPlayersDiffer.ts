@@ -17,7 +17,7 @@ export class AllPlayersDiffer extends DifferBase<AllPlayers> {
     super();
 
     this.logger = (logger ?? { child: (_: string) => console }).child('AllPlayersDiffer');
-    this.logger.log('⚙️ instantiated correctly.');
+    this.logger.log('instantiated correctly.');
   }
 
   /**
@@ -35,7 +35,7 @@ export class AllPlayersDiffer extends DifferBase<AllPlayers> {
 
     for (const steamid of prevSteamids) {
       if (!currSteamids.has(steamid)) {
-        this.logger.log(`🔄 Player ${prev.allPlayers.getBySteamid(steamid)?.name} left the game.`);
+        this.logger.log(`Player ${prev.allPlayers.getBySteamid(steamid)?.name} left the game.`);
         this.emitWithContext(emitter, EVENTS.allPlayers.left, steamid, {
           previous: prev.allPlayers.getBySteamid(steamid),
           current: null
@@ -49,7 +49,7 @@ export class AllPlayersDiffer extends DifferBase<AllPlayers> {
 
     for (const steamid of currSteamids) {
       if (!prevSteamids.has(steamid)) {
-        this.logger.log(`🔄 Player ${curr.allPlayers.getBySteamid(steamid)?.name} joined the game.`);
+        this.logger.log(`Player ${curr.allPlayers.getBySteamid(steamid)?.name} joined the game.`);
         this.emitWithContext(emitter, EVENTS.allPlayers.joined, steamid, {
           previous: null,
           current: curr.allPlayers.getBySteamid(steamid)
@@ -87,14 +87,14 @@ export class AllPlayersDiffer extends DifferBase<AllPlayers> {
         if (prevVal.x === currVal.x && prevVal.y === currVal.y && prevVal.z === currVal.z) {
           continue;
         }
-        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
         this.emitWithContext(emitter, event, steamid, { previous: prevVal, current: currVal });
         this.emitWithContext(emitter, `${event}@${steamid}`, { previous: prevVal, current: currVal });
         continue;
       }
 
       if (prevVal !== currVal) {
-        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
         this.emitWithContext(emitter, event, steamid, { previous: prevVal, current: currVal });
         this.emitWithContext(emitter, `${event}@${steamid}`, { previous: prevVal, current: currVal });
       }

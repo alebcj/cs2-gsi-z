@@ -65,6 +65,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **Log output is emoji-free.** Every log line emitted by the library
+  previously started with a decorative emoji (`⚙️`, `🔄`, `🔁`, `🔀`,
+  `⚠️`, `❌`, etc.) plus an extra emoji after the level label in the
+  `Logger` prefix. All emojis have been removed from runtime log
+  strings and from the `Logger` level prefixes, keeping only the
+  ANSI/chalk colored level tags (`[CS2GSIz] [tag] [INFO]`) and
+  semantic arrows (`→`) that convey state transitions. JSDoc/README
+  emojis are unchanged — the cleanup is scoped to runtime logs only.
 - **Logger child loggers now share mutable state.** Previously,
   `logger.child('tag')` snapshot-copied the parent's level, so later
   `setLevel()` calls on the parent didn't cascade. All loggers in a

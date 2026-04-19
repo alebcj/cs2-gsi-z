@@ -43,13 +43,13 @@ export class GsiServer extends EventEmitter {
 
       socket.on('close', () => {
         this.clients.delete(socket);
-        this.logger.log?.(`❌ Client disconnected. Remaining: ${this.clients.size}`);
+        this.logger.log?.(`Client disconnected. Remaining: ${this.clients.size}`);
         this.emit('clientDisconnected', socket);
       });
 
       socket.on('error', (error) => {
         this.clients.delete(socket);
-        this.logger.error?.(`⚠️ Client error:`, error);
+        this.logger.error?.(`Client error:`, error);
         this.emit('clientError', error);
       });
     });

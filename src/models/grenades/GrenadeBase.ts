@@ -28,7 +28,7 @@ export class GrenadeBase extends ModelBase {
 
     if (typeof data !== "object" || data === null) {
       console.warn(
-        "⚠️ Round received invalid data, defaulting to empty object."
+        "Round received invalid data, defaulting to empty object."
       );
 
       data = {};
@@ -39,7 +39,7 @@ export class GrenadeBase extends ModelBase {
       // not a steamid64. No idea why this happens or what the three-digit number represents.
       if (typeof data.owner === "string") {
         console.warn(
-          "⚠️ Grenade received invalid player, defaulting to unknown. This could be due to a known GSI bug."
+          "Grenade received invalid player, defaulting to unknown. This could be due to a known GSI bug."
         );
       }
 

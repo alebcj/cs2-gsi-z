@@ -16,7 +16,7 @@ export class PlayerStateDiffer extends DifferBase<PlayerState> {
     super();
 
     this.logger = (logger ?? { child: (_: string) => console }).child('PlayerStateDiffer');
-    this.logger.log('⚙️ instantiated correctly.');
+    this.logger.log('instantiated correctly.');
   }
 
   /**
@@ -47,7 +47,7 @@ export class PlayerStateDiffer extends DifferBase<PlayerState> {
       const currVal = this.getFieldSafe(path, curr, this.added);
 
       if (prevVal !== currVal) {
-        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
         this.emitWithContext(emitter, event, { previous: prevVal, current: currVal });
       }
     }
@@ -96,7 +96,7 @@ export class PlayerStateDiffer extends DifferBase<PlayerState> {
       const steamid = path.split(".")[2] as STEAMID64;
 
       if (prevVal !== currVal) {
-        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
         this.emitWithContext(emitter, event, steamid, { previous: prevVal, current: currVal });
         this.emitWithContext(emitter, `${event}@${steamid}`, { previous: prevVal, current: currVal });
       }

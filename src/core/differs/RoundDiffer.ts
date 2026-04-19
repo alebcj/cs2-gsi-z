@@ -16,7 +16,7 @@ export class RoundDiffer extends DifferBase<Round> {
     super();
 
     this.logger = (logger ?? { child: (_: string) => console }).child('RoundDiffer');
-    this.logger.log('⚙️ instantiated correctly.');
+    this.logger.log('instantiated correctly.');
   }
 
   /**
@@ -33,11 +33,11 @@ export class RoundDiffer extends DifferBase<Round> {
     const currPhase = this.getFieldSafe('round.phase', curr, this.added) as RoundPhase;
 
     if (prevPhase !== currPhase) {
-      this.logger.log(`🔁 Change of phase: ${prevPhase} → ${currPhase}`);
+      this.logger.log(`Change of phase: ${prevPhase} → ${currPhase}`);
       this.emitWithContext(emitter, EVENTS.round.phaseChanged, { previous: prevPhase, current: currPhase });
 
       if (currPhase === RoundPhase.Freezetime) {
-        this.logger.log('🚀 Round starts (freezetime).');
+        this.logger.log('Round starts (freezetime).');
         this.emitWithContext(emitter, EVENTS.round.started);
       }
     }
@@ -46,7 +46,7 @@ export class RoundDiffer extends DifferBase<Round> {
     const currWinTeam = this.getFieldSafe('round.winner', curr, this.added);
 
     if (prevWinTeam !== currWinTeam) {
-      this.logger.log(`🏆 Change of win_team: ${prevWinTeam} → ${currWinTeam}`);
+      this.logger.log(`Change of win_team: ${prevWinTeam} → ${currWinTeam}`);
       this.emitWithContext(emitter, EVENTS.round.won, { previous: prevWinTeam, current: currWinTeam });
       this.emitWithContext(emitter, EVENTS.round.ended, { winner: currWinTeam });
     }
@@ -55,13 +55,13 @@ export class RoundDiffer extends DifferBase<Round> {
     const currRoundNumber = this.getFieldSafe('round.round', curr, this.added);
 
     if (prevRoundNumber !== currRoundNumber) {
-      this.logger.log(`🔢 Change of round number: ${prevRoundNumber} → ${currRoundNumber}`);
+      this.logger.log(`Change of round number: ${prevRoundNumber} → ${currRoundNumber}`);
       this.emitWithContext(emitter, EVENTS.map.roundChanged, { previous: prevRoundNumber, current: currRoundNumber });
     }
     
     // // @ts-expect-error
     // if (options.added?.round?.bomb === true) {
-    //   this.logger.log('💣 Bomb planting started.');
+    //   this.logger.log('Bomb planting started.');
     //   this.emitWithContext(emitter, EVENTS.round.bombPlantingStarted, {});
     // }
 
@@ -70,10 +70,10 @@ export class RoundDiffer extends DifferBase<Round> {
 
     // if (prevBomb !== currBomb) {
     //   if (currBomb === 'planted') {
-    //     this.logger.log('💥 Bomb planted.');
+    //     this.logger.log('Bomb planted.');
     //     this.emitWithContext(emitter, EVENTS.round.bombPlanted, {});
     //   } else if (!currBomb) {
-    //     this.logger.log('❌ Bomb plant attempt failed.');
+    //     this.logger.log('Bomb plant attempt failed.');
     //     this.emitWithContext(emitter, EVENTS.round.bombPlantFake, {});
     //   }
     // }

@@ -15,7 +15,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
     super();
 
     this.logger = (logger ?? { child: () => console }).child("WeaponDiffer");
-    this.logger.log("⚙️ instantiated correctly.");
+    this.logger.log("instantiated correctly.");
   }
   /**
    * Compara cambios en el arma activa y emite eventos de Change of ammoClip y ammoReserve.
@@ -32,7 +32,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
     options: DiffOptions = {}
   ) {
     if (this.logger instanceof Logger) {
-      this.logger.verbose("🔍 diff() called");
+      this.logger.verbose("diff() called");
     }
 
     this.diffAllPlayers(prev, curr, emitter);
@@ -43,13 +43,13 @@ export class WeaponDiffer extends DifferBase<Weapon> {
     const currWeapon = curr.player.activeWeapon;
 
     if (this.logger instanceof Logger) {
-      this.logger.verbose("🔍 prevWeapon:", prevWeapon);
-      this.logger.verbose("🔍 currWeapon:", currWeapon);
+      this.logger.verbose("prevWeapon:", prevWeapon);
+      this.logger.verbose("currWeapon:", currWeapon);
     }
 
     if (!currWeapon || currWeapon.ammo_clip === undefined) {
       this.logger.warn(
-        "⚠️ Current active weapon incomplete or missing ammo_clip."
+        "Current active weapon incomplete or missing ammo_clip."
       );
 
       return;
@@ -67,7 +67,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
 
     if (prevWeapon.ammo_clip !== currWeapon.ammo_clip) {
       this.logger.log(
-        `🚀 ammoClip change: ${prevWeapon.ammo_clip} → ${currWeapon.ammo_clip}`
+        `ammoClip change: ${prevWeapon.ammo_clip} → ${currWeapon.ammo_clip}`
       );
 
       this.emitWithContext(emitter, EVENTS.player.ammoClipChanged, {
@@ -78,7 +78,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
 
     if (prevWeapon.ammo_reserve !== currWeapon.ammo_reserve) {
       this.logger.log(
-        `🚀 ammoReserve change: ${prevWeapon.ammo_reserve} → ${currWeapon.ammo_reserve}`
+        `ammoReserve change: ${prevWeapon.ammo_reserve} → ${currWeapon.ammo_reserve}`
       );
 
       this.emitWithContext(emitter, EVENTS.player.ammoReserveChanged, {
@@ -89,7 +89,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
 
     if (prevWeapon.name !== currWeapon.name) {
       this.logger.log(
-        `🚀 Weapon changed: ${prevWeapon.name} → ${currWeapon.name}`
+        `Weapon changed: ${prevWeapon.name} → ${currWeapon.name}`
       );
 
       this.emitWithContext(emitter, EVENTS.player.weaponChanged, {
@@ -117,13 +117,13 @@ export class WeaponDiffer extends DifferBase<Weapon> {
       const currWeapon = currPlayer.activeWeapon;
 
       if (this.logger instanceof Logger) {
-        this.logger.verbose("🔍 prevWeapon:", prevWeapon);
-        this.logger.verbose("🔍 currWeapon:", currWeapon);
+        this.logger.verbose("prevWeapon:", prevWeapon);
+        this.logger.verbose("currWeapon:", currWeapon);
       }
 
       if (!currWeapon || currWeapon.ammo_clip === undefined) {
         this.logger.warn(
-          "⚠️ Current active weapon incomplete or missing ammo_clip for player " +
+          "Current active weapon incomplete or missing ammo_clip for player " +
             steamid
         );
 
@@ -142,7 +142,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
 
       if (prevWeapon.ammo_clip !== currWeapon.ammo_clip) {
         this.logger.log(
-          `🚀 ammoClip change: ${prevWeapon.ammo_clip} → ${currWeapon.ammo_clip}`
+          `ammoClip change: ${prevWeapon.ammo_clip} → ${currWeapon.ammo_clip}`
         );
 
         this.emitWithContext(emitter, EVENTS.allPlayers.ammoClipChanged, steamid, {
@@ -158,7 +158,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
 
       if (prevWeapon.ammo_reserve !== currWeapon.ammo_reserve) {
         this.logger.log(
-          `🚀 ammoReserve change: ${prevWeapon.ammo_reserve} → ${currWeapon.ammo_reserve}`
+          `ammoReserve change: ${prevWeapon.ammo_reserve} → ${currWeapon.ammo_reserve}`
         );
 
         this.emitWithContext(emitter, EVENTS.allPlayers.ammoReserveChanged, steamid, {
@@ -174,7 +174,7 @@ export class WeaponDiffer extends DifferBase<Weapon> {
 
       if (prevWeapon.name !== currWeapon.name) {
         this.logger.log(
-          `🚀 Weapon changed: ${prevWeapon.name} → ${currWeapon.name}`
+          `Weapon changed: ${prevWeapon.name} → ${currWeapon.name}`
         );
 
         this.emitWithContext(emitter, EVENTS.allPlayers.weaponChanged, steamid, {

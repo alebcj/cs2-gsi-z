@@ -36,7 +36,7 @@ export class Map extends ModelBase {
     super();
 
     if (typeof data !== 'object' || data === null) {
-      console.warn('⚠️ Map received invalid data, defaulting to empty object.');
+      console.warn('Map received invalid data, defaulting to empty object.');
 
       data = {};
     }

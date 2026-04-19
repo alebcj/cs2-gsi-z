@@ -58,7 +58,7 @@ export class Player extends ModelBase {
 
     if (typeof data !== "object" || data === null) {
       console.warn(
-        "⚠️ Player constructor received invalid data, defaulting to empty object."
+        "Player constructor received invalid data, defaulting to empty object."
       );
 
       data = {};

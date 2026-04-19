@@ -23,7 +23,7 @@ export class GrenadesDiffer extends DifferBase<GrenadeList> {
     this.logger = (logger ?? { child: (_: string) => console }).child(
       "GrenadesDiffer"
     );
-    this.logger.log("⚙️ instantiated correctly.");
+    this.logger.log("instantiated correctly.");
   }
 
   /**
@@ -47,7 +47,7 @@ export class GrenadesDiffer extends DifferBase<GrenadeList> {
       )?.[1];
 
       if (!prevGrenade) {
-        this.logger.log(`🔄 Grenade ${id} thrown.`);
+        this.logger.log(`Grenade ${id} thrown.`);
         this.emitWithContext(
           emitter,
           EVENTS.grenades.existenceChanged,
@@ -76,7 +76,7 @@ export class GrenadesDiffer extends DifferBase<GrenadeList> {
       )?.[1];
 
       if (!prevGrenade) {
-        this.logger.log(`🔄 Grenade ${id} is gone.`);
+        this.logger.log(`Grenade ${id} is gone.`);
         this.emitWithContext(
           emitter,
           EVENTS.grenades.existenceChanged,
@@ -145,7 +145,7 @@ export class GrenadesDiffer extends DifferBase<GrenadeList> {
 
         if (prevFlames !== currFlames) {
           this.logger.log(
-            `🔄 Change in ${path}: ${prevFlames} → ${currFlames}`
+            `Change in ${path}: ${prevFlames} → ${currFlames}`
           );
           this.emitWithContext(emitter, event, id as GRENADEID, {
             previous: prevVal,
@@ -172,7 +172,7 @@ export class GrenadesDiffer extends DifferBase<GrenadeList> {
             prevVal.y !== currVal.y ||
             prevVal.z !== currVal.z)
         ) {
-          this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+          this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
           this.emitWithContext(
             emitter,
             event,
@@ -196,7 +196,7 @@ export class GrenadesDiffer extends DifferBase<GrenadeList> {
       }
 
       if (prevVal !== currVal) {
-        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
         this.emitWithContext(emitter, event, id as GRENADEID, {
           previous: prevVal,
           current: currVal,

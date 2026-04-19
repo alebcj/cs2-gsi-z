@@ -19,7 +19,7 @@ export class Vector3D extends ModelBase {
         const match = str.match(this.vectorStringRegex);
 
         if (!match) {
-            console.error(`⚠️ Vector3D.fromString received invalid string: ${str}`);
+            console.error(`Vector3D.fromString received invalid string: ${str}`);
         }
 
         return new Vector3D({
@@ -41,7 +41,7 @@ export class Vector3D extends ModelBase {
         super();
 
         if (typeof data !== 'object' || data === null) {
-            console.warn('⚠️ Vector3D constructor received invalid data, defaulting to empty object.');
+            console.warn('Vector3D constructor received invalid data, defaulting to empty object.');
 
             data = {};
         }

@@ -21,7 +21,7 @@ export class TeamInfo extends ModelBase {
     super();
 
     if (typeof data !== 'object' || data === null) {
-      console.warn('⚠️ TeamInfo received invalid data, defaulting to empty object.');
+      console.warn('TeamInfo received invalid data, defaulting to empty object.');
 
       data = {};
     }

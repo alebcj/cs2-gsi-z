@@ -15,7 +15,7 @@ export class BombDiffer extends DifferBase<Bomb> {
     super();
 
     this.logger = (logger ?? { child: (_: string) => console }).child('BombDiffer');
-    this.logger.log('⚙️ instantiated correctly.');
+    this.logger.log('instantiated correctly.');
   }
 
   /**
@@ -39,7 +39,7 @@ export class BombDiffer extends DifferBase<Bomb> {
       const currVal = this.getFieldSafe(path, curr, this.added);
 
       if (prevVal !== currVal) {
-        this.logger.log(`🔄 Change in ${path}: ${prevVal} → ${currVal}`);
+        this.logger.log(`Change in ${path}: ${prevVal} → ${currVal}`);
         this.emitWithContext(emitter, event, { previous: prevVal, current: currVal });
       }
     }

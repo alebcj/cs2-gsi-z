@@ -73,7 +73,7 @@ export class GsiListener extends EventEmitter {
           }
           
           if (this.logger instanceof Logger) {
-            this.logger.verbose('📥 Valid GSI payload received');
+            this.logger.verbose('Valid GSI payload received');
             this.logger.verbose(JSON.stringify(json, null, 2));
           }
           

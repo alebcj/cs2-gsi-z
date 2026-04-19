@@ -27,7 +27,7 @@ export class Weapon extends ModelBase {
     super();
 
     if (typeof data !== 'object' || data === null) {
-      console.warn('⚠️ Weapon received invalid data, defaulting to empty object.');
+      console.warn('Weapon received invalid data, defaulting to empty object.');
 
       data = {};
     }

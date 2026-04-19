@@ -21,7 +21,7 @@ export class PlayerMatchStats extends ModelBase {
     super();
 
     if (typeof data !== 'object' || data === null) {
-      console.warn('⚠️ PlayerMatchStats received invalid data, defaulting to empty object.');
+      console.warn('PlayerMatchStats received invalid data, defaulting to empty object.');
 
       data = {};
     }
