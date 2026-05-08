@@ -71,4 +71,29 @@ describe('GsiUpdateHandler (end-to-end)', () => {
 
     expect(onKills).not.toHaveBeenCalled();
   });
+
+  it('emits stateUpdate with the fully parsed GameState after every tick', () => {
+    const { emitter, handler } = buildHandler();
+    const onState = vi.fn();
+    emitter.on(EVENTS.stateUpdate, onState);
+
+    handler.handle(playerKill.payloads.curr);
+
+    expect(onState).toHaveBeenCalledOnce();
+    const state = onState.mock.calls[0][0];
+    // Camelcase model surfaces the fields raw GSI keeps in snake_case —
+    // these are the properties a consumer loses when it reads off
+    // the raw payload directly.
+    expect(state.player.matchStats.kills).toBe(1);
+    expect(state.player.matchStats.score).toBe(2);
+    expect(state.player.team).toBe('CT');
+  });
+
+  it('keeps lastState advanced and exposes it for snapshot-on-demand callers', () => {
+    const { handler } = buildHandler();
+    handler.handle(playerKill.payloads.curr);
+
+    const snapshot = handler.lastState;
+    expect(snapshot.player.matchStats.kills).toBe(1);
+  });
 });

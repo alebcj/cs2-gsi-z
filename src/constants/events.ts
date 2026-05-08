@@ -21,6 +21,7 @@
  * @property {string} scoreChanged
  */
 
+import type { GameState } from "../core/gamestate/GameState";
 import { GrenadeBase } from "../models/grenades/GrenadeBase";
 import { Vector3D } from "../models/helpers/Vector3D";
 import { ModelBase } from "../models/ModelBase";
@@ -56,6 +57,14 @@ import { GRENADEID, STEAMID64 } from "./types";
  * @property {RoundEvents} round
  */
 export const EVENTS = /* * @type {GsiEvents} */ {
+  /**
+   * Fires after every successful GSI tick, carrying the freshly-parsed
+   * `GameState` instance. Subscribe when you need the *current* full state
+   * (e.g. a HUD, dashboard, or overlay) rather than per-field deltas.
+   * Pairs with `GsiService.getCurrentState()` for snapshot-on-demand.
+   */
+  stateUpdate: "stateUpdate",
+
   provider: {
     nameChanged: "provider:nameChanged",
     timestampChanged: "provider:timestampChanged",
@@ -197,6 +206,12 @@ export type comparisonDataEnum<T> = { previous: T; current: T };
 export type comparisonDataVector3D = { previous: null | Vector3D; current: null | Vector3D };
 
 export interface EventMap {
+  /**
+   * Full parsed `GameState` after every GSI tick. See `EVENTS.stateUpdate`.
+   * For per-field deltas use the `<domain>:<field>Changed` events instead.
+   */
+  "stateUpdate": [GameState];
+
   "provider:nameChanged": [comparisonDataString<string>];
   "provider:timestampChanged": [comparisonDataNumber<number>];
 

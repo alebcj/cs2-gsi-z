@@ -55,6 +55,14 @@ export class GsiUpdateHandler {
         this.differManager.diff(this.lastState, newState, this.emitter, {});
 
         this.lastState = newState;
+
+        // Emit the parsed full-state snapshot so consumers that need the whole
+        // GameState per tick (HUDs, overlays, dashboards) can subscribe to a
+        // single event instead of re-parsing the raw `gsiUpdate` payload or
+        // composing dozens of `<domain>:<field>Changed` deltas. Fires AFTER
+        // the differ so handlers see lastState already advanced if they peek
+        // at it via GsiService.getCurrentState().
+        this.emitter.emit('stateUpdate', newState);
     } catch (error) {
       this.logger.error('Error processing GSI update:', error);
     }

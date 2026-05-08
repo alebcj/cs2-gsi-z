@@ -5,6 +5,7 @@ import { default_differs } from '../core/differs/default_differs';
 import { DifferManager } from '../core/differs/DifferManager';
 import { LEVELS, Logger } from '../utils/Logger';
 import { EventMap } from '../constants/events';
+import { GameState } from '../core/gamestate/GameState';
 
 export interface GsiServiceOptions {
   httpPort?: number;
@@ -95,6 +96,18 @@ export class GsiService extends EventEmitter<EventMap> {
     if (this.logger instanceof Logger) {
       this.logger.setLevel(level);
     }
+  }
+
+  /**
+   * Returns the most recently parsed `GameState` as kept by the update
+   * handler. Useful for callers that need the current snapshot on demand
+   * (e.g. SSR'ing a HUD page on first paint) rather than waiting for the
+   * next `stateUpdate` event tick. Before any GSI payload has arrived
+   * this returns a default-initialized empty state, never null — so the
+   * caller can read fields without guarding.
+   */
+  getCurrentState(): GameState {
+    return this.updateHandler.lastState;
   }
 
   /**
