@@ -47,18 +47,20 @@ export class WeaponDiffer extends DifferBase<Weapon> {
       this.logger.verbose("currWeapon:", currWeapon);
     }
 
-    if (!currWeapon || currWeapon.ammo_clip === undefined) {
-      this.logger.warn(
-        "Current active weapon incomplete or missing ammo_clip."
-      );
+    if (!currWeapon) {
+      if (this.logger instanceof Logger) {
+        this.logger.verbose(
+          "No active weapon this tick (mid-swap, respawn, or partial frame)."
+        );
+      }
 
       return;
     }
 
-    if (!prevWeapon || prevWeapon.ammo_clip === undefined) {
+    if (!prevWeapon) {
       if (this.logger instanceof Logger) {
         this.logger.verbose(
-          "ℹ️ No prevWeapon or ammoClip in prev. Waiting for next diff."
+          "ℹ️ No prevWeapon. Waiting for next diff."
         );
       }
 
@@ -121,23 +123,24 @@ export class WeaponDiffer extends DifferBase<Weapon> {
         this.logger.verbose("currWeapon:", currWeapon);
       }
 
-      if (!currWeapon || currWeapon.ammo_clip === undefined) {
-        this.logger.warn(
-          "Current active weapon incomplete or missing ammo_clip for player " +
-            steamid
-        );
-
-        return;
-      }
-
-      if (!prevWeapon || prevWeapon.ammo_clip === undefined) {
+      if (!currWeapon) {
         if (this.logger instanceof Logger) {
           this.logger.verbose(
-            "ℹ️ No prevWeapon or ammoClip in prev. Waiting for next diff."
+            "No active weapon this tick for player " + steamid
           );
         }
 
-        return;
+        continue;
+      }
+
+      if (!prevWeapon) {
+        if (this.logger instanceof Logger) {
+          this.logger.verbose(
+            "ℹ️ No prevWeapon for player " + steamid + ". Waiting for next diff."
+          );
+        }
+
+        continue;
       }
 
       if (prevWeapon.ammo_clip !== currWeapon.ammo_clip) {
