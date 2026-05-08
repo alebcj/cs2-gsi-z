@@ -1,6 +1,6 @@
 {
   "name": "cs2-gsi-z",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A modern, modular, and event-driven Game State Integration (GSI) handler for **Counter-Strike 2**, built with bun.sh and intercompatible with Node.js.",
   "exports": {
     ".": {

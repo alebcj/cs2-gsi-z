@@ -4,6 +4,36 @@ All notable changes to `cs2-gsi-z` are documented here. Format inspired
 by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] — 2026-05-08
+
+### Added
+
+- **`stateUpdate` event + `GsiService.getCurrentState()` getter** —
+  the missing piece for consumers that need the full parsed
+  `GameState` per tick (HUDs, dashboards, overlays). Previously you
+  either subscribed to per-field deltas (`player:killsChanged` etc.)
+  or to the listener-level `gsiUpdate` raw JSON. The latter was a
+  trap: reading camelCase property names off the raw snake_case
+  payload silently zeroed out everything the parser renamed
+  (`match_stats`, `team_ct`, `equip_value`, computed `activeWeapon`,
+  …). The new `gsi.on('stateUpdate', state => …)` emits the parsed
+  `GameState` after every tick; the getter returns the current
+  `GameState` on demand for snapshot use cases (e.g. SSR'ing a HUD
+  page on first paint).
+
+### Fixed
+
+- **Spurious `Current active weapon … missing ammo_clip` warnings in
+  `WeaponDiffer`**. The `currWeapon.ammo_clip === undefined` clause was
+  dead (the `Weapon` model normalises `ammo_clip` to `number | null`),
+  so the warning only fired when there was simply no active weapon
+  this tick — a normal transient during respawn, weapon swaps,
+  partial frames, or `allplayers` slots without `state: "active"`.
+  Downgraded to `verbose`, dropped the dead clause, and changed the
+  `allPlayers` branch's `return` to `continue` so one player without
+  an active weapon no longer aborts the diff for every subsequent
+  player.
+
 ## [2.1.0] — 2026-04-19
 
 ### Added
