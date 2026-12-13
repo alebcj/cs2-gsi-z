@@ -19,7 +19,26 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Type declarations resolve for every consumer**
+  ([#4](https://github.com/alebcj/cs2-gsi-z/issues/4)). 2.0.0 declared its
+  types only inside `exports`, pointing at the TypeScript source, so
+  projects on `moduleResolution: node` got "could not find a declaration
+  file". The package now ships one bundled declaration file per format
+  (`dist/esm/index.d.ts`, `dist/cjs/index.d.cts`), wired through
+  per-condition `types` entries and a top-level `types` fallback.
+- **`require('cs2-gsi-z')` works again.** The CommonJS build is emitted as
+  `dist/cjs/index.cjs`; as `index.js` inside a `"type": "module"` package
+  Node loaded it as ESM and returned an empty object.
+- `typescript` moved from `dependencies` to `devDependencies`; installing
+  the library no longer pulls the compiler in.
 - The source compiles under `"strict": true` (six type-only changes).
+
+### Internal
+
+- `bun run test:package` packs the tarball, installs it into a throwaway
+  project and checks type resolution (`nodenext`, `bundler`, legacy
+  `node`) plus runtime `import` / `require`. Runs in CI and in
+  `prepublishOnly`.
 
 ## [2.2.0] — 2026-05-08
 

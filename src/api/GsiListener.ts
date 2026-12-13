@@ -1,4 +1,4 @@
-import http from 'node:http';
+import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import { EventEmitter } from 'events';
 import { Logger } from '../utils/Logger';
 
@@ -49,7 +49,7 @@ export class GsiListener extends EventEmitter {
     });
   }
 
-  handleHttp(req: http.IncomingMessage, res: http.ServerResponse) {
+  handleHttp(req: IncomingMessage, res: ServerResponse) {
     if (this.enableUACheck && (!req.headers['user-agent'] || !this.allowedUAs.includes(req.headers['user-agent']))) {
       this.logger.warn(`Request not allowed: User-Agent ${req.headers['user-agent']}`);
       res.writeHead(403, { 'Content-Type': 'application/json' });

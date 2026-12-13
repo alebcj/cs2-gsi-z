@@ -27,11 +27,14 @@ jobs:
         run: |
           test -f dist/esm/index.js
           test -f dist/esm/index.d.ts
-          test -f dist/cjs/index.js
-          test -f dist/cjs/index.d.ts
+          test -f dist/cjs/index.cjs
+          test -f dist/cjs/index.d.cts
 
       - name: Test
         run: bun run test
+
+      - name: Verify the packed tarball as a consumer (types + import + require)
+        run: bun run test:package
 
       - name: Inspect npm tarball
         run: npm pack --dry-run
