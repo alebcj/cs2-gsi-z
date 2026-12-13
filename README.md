@@ -137,7 +137,7 @@ bun add cs2-gsi-z
 npm install cs2-gsi-z
 ```
 
-Both ESM (`import`) and CommonJS (`require`) are supported.
+Both ESM (`import`) and CommonJS (`require`) are supported. TypeScript declarations ship in the package; there is no separate `@types` install.
 
 ### Basic Usage
 
@@ -177,6 +177,8 @@ Each emitted event includes:
 ---
 
 ## 🔖 Supported Events
+
+**Service:** `stateUpdate` (the full parsed `GameState` after every tick, see [Full state on every tick](#full-state-on-every-tick))
 
 **Provider:** `nameChanged`, `timestampChanged`
 
@@ -239,6 +241,30 @@ gsi.on(EVENTS.player.killsChanged, ({ previous, current }) => {
 
 gsi.start();
 ```
+
+### Full state on every tick
+
+The `<domain>:<field>Changed` events tell you what changed. When you need the whole picture instead (a HUD, a dashboard, an overlay), subscribe to `stateUpdate` or read the current snapshot on demand:
+
+```ts
+import { GsiService, EVENTS, type GameState } from 'cs2-gsi-z';
+
+const gsi = new GsiService();
+
+gsi.on(EVENTS.stateUpdate, (state: GameState) => {
+  // Parsed model, camelCase, fired after every GSI tick.
+  console.log(state.player.matchStats.kills, state.player.team);
+});
+
+gsi.start();
+
+// Anywhere else, e.g. to render a page on first paint:
+const snapshot = gsi.getCurrentState();
+```
+
+`getCurrentState()` never returns `null`: before the first payload arrives it returns an empty, default-initialized state.
+
+Prefer this over the raw payload below. The raw JSON keeps Valve's snake_case names (`match_stats`, `team_ct`, `equip_value`), so reading camelCase properties off it silently gives you `undefined`.
 
 ### Escape hatch: raw GSI payload access
 
@@ -363,6 +389,19 @@ gsiService.on('bomb:stateChanged', ({ previous, current }) => {
 - 📘 Esports analytics and match reviews
 - 💪 Coaching and training tools
 
+
+---
+
+## 🔈 Logging
+
+The library logs at `INFO` by default, which includes a line per detected change. Change the level at runtime with one call; it applies to the listener, the update handler and every differ:
+
+```ts
+import { GsiService, LEVELS } from 'cs2-gsi-z';
+
+const gsi = new GsiService();
+gsi.setLogLevel(LEVELS.WARN); // ERROR, WARN, INFO or VERBOSE
+```
 
 ---
 
