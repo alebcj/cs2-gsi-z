@@ -4,7 +4,9 @@ All notable changes to `cs2-gsi-z` are documented here. Format inspired
 by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.1.0] — 2026-12-13
+
+First release since 2.0.0. Additive: no breaking changes to the public API.
 
 ### Added
 
@@ -14,8 +16,31 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `round.bomb`, the bomb signal CS2 sends to a regular player. The
   existing `bomb:*` events read the top-level `bomb` block, which CS2
   only sends to observers / GOTV, so they never fired while playing
-  ([#5](https://github.com/alebcj/cs2-gsi-z/issues/5)). README now
-  documents both sources.
+  ([#5](https://github.com/alebcj/cs2-gsi-z/issues/5)). README documents
+  both sources.
+- **`stateUpdate` event + `GsiService.getCurrentState()` getter** for
+  consumers that need the full parsed `GameState` per tick (HUDs,
+  dashboards, overlays). Previously you either subscribed to per-field
+  deltas (`player:killsChanged` etc.) or to the listener-level
+  `gsiUpdate` raw JSON. The latter was a trap: reading camelCase
+  property names off the raw snake_case payload silently zeroed out
+  everything the parser renamed (`match_stats`, `team_ct`,
+  `equip_value`, computed `activeWeapon`, …). `gsi.on('stateUpdate',
+  state => …)` emits the parsed `GameState` after every tick; the getter
+  returns the current one on demand (e.g. SSR'ing a HUD page on first
+  paint).
+- `isLocalPlayer(payload)` helper, exported from the package root.
+  Returns `true` only when `provider.steamid === player.steamid`, i.e.
+  when the HUD is observing the local player. Use this to guard every
+  reaction to `player:*` events so spectator flips stop firing fake
+  multikills. See README → "Things to know about GSI data".
+- `GsiService.setLogLevel(level)` method. Cascades to every child
+  logger in the service (listener, update handler, all differs) in a
+  single call. Previously there was no runtime-adjustable log level.
+- Static GSI config file at
+  [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg).
+  Mirrors `GSIConfigWriter.generate()` so copy-paste users can skip
+  running any library code for setup.
 
 ### Fixed
 
@@ -26,163 +51,86 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   file". The package now ships one bundled declaration file per format
   (`dist/esm/index.d.ts`, `dist/cjs/index.d.cts`), wired through
   per-condition `types` entries and a top-level `types` fallback.
-- **`require('cs2-gsi-z')` works again.** The CommonJS build is emitted as
-  `dist/cjs/index.cjs`; as `index.js` inside a `"type": "module"` package
-  Node loaded it as ESM and returned an empty object.
-- `typescript` moved from `dependencies` to `devDependencies`; installing
-  the library no longer pulls the compiler in.
-- The source compiles under `"strict": true` (six type-only changes).
-
-### Internal
-
-- `bun run test:package` packs the tarball, installs it into a throwaway
-  project and checks type resolution (`nodenext`, `bundler`, legacy
-  `node`) plus runtime `import` / `require`. Runs in CI and in
-  `prepublishOnly`.
-
-## [2.2.0] — 2026-05-08
-
-### Added
-
-- **`stateUpdate` event + `GsiService.getCurrentState()` getter** —
-  the missing piece for consumers that need the full parsed
-  `GameState` per tick (HUDs, dashboards, overlays). Previously you
-  either subscribed to per-field deltas (`player:killsChanged` etc.)
-  or to the listener-level `gsiUpdate` raw JSON. The latter was a
-  trap: reading camelCase property names off the raw snake_case
-  payload silently zeroed out everything the parser renamed
-  (`match_stats`, `team_ct`, `equip_value`, computed `activeWeapon`,
-  …). The new `gsi.on('stateUpdate', state => …)` emits the parsed
-  `GameState` after every tick; the getter returns the current
-  `GameState` on demand for snapshot use cases (e.g. SSR'ing a HUD
-  page on first paint).
-
-### Fixed
-
-- **Spurious `Current active weapon … missing ammo_clip` warnings in
-  `WeaponDiffer`**. The `currWeapon.ammo_clip === undefined` clause was
-  dead (the `Weapon` model normalises `ammo_clip` to `number | null`),
-  so the warning only fired when there was simply no active weapon
-  this tick — a normal transient during respawn, weapon swaps,
-  partial frames, or `allplayers` slots without `state: "active"`.
-  Downgraded to `verbose`, dropped the dead clause, and changed the
-  `allPlayers` branch's `return` to `continue` so one player without
-  an active weapon no longer aborts the diff for every subsequent
-  player.
-
-## [2.1.0] — 2026-04-19
-
-### Added
-
-- `isLocalPlayer(payload)` helper, exported from the package root.
-  Returns `true` only when `provider.steamid === player.steamid`, i.e.
-  when the HUD is observing the local player. Use this to guard every
-  reaction to `player:*` events so spectator flips stop firing fake
-  multikills. See README → "GSI semantics you need to know".
-- `GsiService.setLogLevel(level)` method. Cascades to every child
-  logger in the service (listener, update handler, all differs) in a
-  single call. Previously there was no runtime-adjustable log level.
-- Static GSI config file at
-  [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg).
-  Mirrors `GSIConfigWriter.generate()` so copy-paste users can skip
-  running any library code for setup.
-- Minimum `vitest` test suite with 31 passing tests across:
-  `PlayerMatchStatsDiffer`, `PlayerDiffer`, `RoundDiffer`,
-  `AllPlayersDiffer`, `GsiUpdateHandler` (end-to-end), and
-  `isLocalPlayer`. Unified fixture envelope under
-  `test/fixtures/synthetic/` + `loadFixture` helper.
-- GitHub Actions CI (`.github/workflows/ci.yml`) that builds,
-  verifies declarations ship, runs the tests, and checks the npm
-  tarball on every push and PR.
-- Issue and pull request templates under `.github/`.
-- `CONTRIBUTING.md` at the repo root.
-
-### Fixed
-
-- **Vector3D double-emit in `AllPlayersDiffer`** (`B2`). The Vector3D
-  equality branch fell through to the `prevVal !== currVal` reference
-  check, causing every position/forward change to fire twice on both
-  the non-scoped and scoped event channels. A `continue` was added
-  after the Vector3D emit so each change fires exactly once.
-- **Private `differManager` blocking custom differs** (`B3`). The
-  README advertised `gsiService.differManager.register(...)` as the
-  extension path, but the field was `private`. Made it
-  `public readonly` with JSDoc + a worked example. The README example
-  was also broken (called `registerDiffer`, which doesn't exist) and
-  has been rewritten.
-- **`RoundDiffer` `round:won` / `round:ended` dead code** (`B6`,
-  discovered during the v2.1 test-writing pass). The differ read
+- **CommonJS entry.** The CommonJS build is emitted as
+  `dist/cjs/index.cjs` and resolved through the `require` condition, so
+  `require('cs2-gsi-z')` no longer depends on a nested `package.json`.
+- **`round:won` / `round:ended` never fired.** `RoundDiffer` read
   `round.win_team` but the `Round` model exposes the parsed value as
-  `winner`; the events never fired in practice. Fixed the field path
-  so round-end events now actually emit.
-- **Logger tag typo in `AllPlayersDiffer`** (`B5`). Logger was
-  constructed with `.child('PlayerDiffer')`, misattributing every
-  log line. Fixed to `'AllPlayersDiffer'`.
-- **`bun run build` silently shipped without `.d.ts` files**. The
-  `--declaration` flag on `bun build` doesn't emit declarations yet;
-  the separate `tsc`-based `build:declaration` script is now chained
-  into the main `build` command, so a single `bun run build`
-  produces a complete `dist/`.
-- **`exports` map ordering** in `package.json`. The `types`
-  condition was listed after `import` and `require`, making it dead
-  code per Node.js's resolver. Moved `types` first; also pointed it
-  at `dist/*.d.ts` instead of `src/index.ts` so consumers don't
-  depend on our source tree.
+  `winner`. Fixed the field path so round-end events actually emit.
+- **Vector3D double-emit in `AllPlayersDiffer`.** The Vector3D equality
+  branch fell through to the reference check, so every position/forward
+  change fired twice on both the non-scoped and scoped channels. Each
+  change now fires exactly once.
+- **Custom differs could not be registered.** The README advertised
+  `gsiService.differManager.register(...)`, but the field was `private`
+  (and the README example called a method that does not exist). The
+  field is now `public readonly`, with JSDoc and a corrected example,
+  and the `EmitterContext` and `DiffOptions` types a differ needs are
+  exported from the package root.
+- **Spurious `Current active weapon … missing ammo_clip` warnings in
+  `WeaponDiffer`.** The warning fired whenever there was simply no
+  active weapon this tick (respawn, weapon swaps, partial frames,
+  `allplayers` slots without `state: "active"`). Downgraded to
+  `verbose`; and one player without an active weapon no longer aborts
+  the diff for every subsequent player.
+- **Logger tag typo in `AllPlayersDiffer`**: log lines were attributed
+  to `PlayerDiffer`.
+- The source compiles under `"strict": true` (type-only changes).
 
 ### Changed
 
-- **Log output is emoji-free.** Every log line emitted by the library
-  previously started with a decorative emoji (`⚙️`, `🔄`, `🔁`, `🔀`,
-  `⚠️`, `❌`, etc.) plus an extra emoji after the level label in the
-  `Logger` prefix. All emojis have been removed from runtime log
-  strings and from the `Logger` level prefixes, keeping only the
-  ANSI/chalk colored level tags (`[CS2GSIz] [tag] [INFO]`) and
-  semantic arrows (`→`) that convey state transitions. JSDoc/README
-  emojis are unchanged — the cleanup is scoped to runtime logs only.
-- **Logger child loggers now share mutable state.** Previously,
+- **Log output is emoji-free.** Runtime log lines and `Logger` level
+  prefixes no longer carry decorative emojis; the ANSI/chalk colored
+  level tags (`[CS2GSIz] [tag] [INFO]`) and the `→` transition arrows
+  remain.
+- **Logger child loggers share mutable state.** Previously,
   `logger.child('tag')` snapshot-copied the parent's level, so later
-  `setLevel()` calls on the parent didn't cascade. All loggers in a
-  tree now read level/showTimestamps through a shared state object.
-  Non-breaking — the public API is unchanged.
-- **npm tarball slimmed.** Added a `files` array whitelist: only
-  `dist/`, `README.md`, `LICENSE`, and `CHANGELOG.md` ship.
-  Previously the entire `src/`, `test/`, `demo/`, `game_data_updater/`,
-  and `tsconfig.json` were being published (~150 KB). New tarball:
-  7 files, ~63 KB.
-- **`DiffOptions.previously` / `DiffOptions.added` removed.** Declared
-  but never populated by `GsiUpdateHandler`; deleting them unblocks
-  future `strict` mode rollout in v3. `DiffOptions` itself remains as
-  an empty placeholder so future additions don't broaden every differ
-  signature.
+  `setLevel()` calls on the parent didn't cascade. Non-breaking.
+- **npm tarball slimmed.** A `files` whitelist ships only `dist/`,
+  `README.md`, `LICENSE` and `CHANGELOG.md`; 2.0.0 also published
+  `src/`, `test/`, `demo/` and `game_data_updater/`.
+- `typescript` moved from `dependencies` to `devDependencies`;
+  installing the library no longer pulls the compiler in.
+- **`DiffOptions.previously` / `DiffOptions.added` removed.** They were
+  declared but never populated. `DiffOptions` remains as an empty
+  placeholder for future additions.
 
 ### Documentation
 
-- README: new "30-Second Setup" block at the top.
-- README: new "GSI semantics you need to know" section covering the
-  spectator-flip trap + `isLocalPlayer()`.
-- README: new "Escape hatch" section promoting
-  `gsi.listener.on('gsiUpdate', ...)` to first-class docs.
-- README: Prerequisites rewritten with two explicit paths (static
-  `.cfg` copy or runtime-generated via `GSIConfigWriter`).
+- README rewritten: plainer structure and tone, a table of contents,
+  and every code example type-checked against the source.
+- README: "Things to know about GSI data" section covering the
+  observed-player trap + `isLocalPlayer()`, which bomb events fire while
+  playing and which only for observers, `stateUpdate` /
+  `getCurrentState()`, and raw payload access through
+  `gsi.listener.on('gsiUpdate', ...)`.
+- README: "Logging" section (`setLogLevel`).
+- README: GSI configuration explained as two explicit paths (static
+  `.cfg` copy or generated via `GSIConfigWriter`).
 - JSDoc on `EVENTS.allPlayers` describing the `@<STEAMID64>` scoped
   subscription pattern.
-- `package.json`: added `homepage`, `bugs`, `engines` (`node >=18`),
-  `prepublishOnly` (build + test gate), `lint`, `format` scripts.
+- `CONTRIBUTING.md`, issue and pull request templates.
+
+### Internal
+
+- `vitest` suite (38 tests) over synthetic fixtures: the main differs,
+  `GsiUpdateHandler` end to end, and `isLocalPlayer`.
+- GitHub Actions CI: build, tests, and `bun run test:package`, which
+  packs the tarball, installs it into a throwaway project and checks
+  type resolution (`nodenext`, `bundler`, legacy `node`) plus runtime
+  `import` / `require`. The same check runs in `prepublishOnly`.
 
 ### Not in this release (deferred)
 
-- **First-payload behavior** (`B1`): the initial GSI payload diffs
-  against an empty `GameState`, producing spurious `0 → X` events on
-  connect. Fixing this changes observable behavior; deferred to v3
-  where it can land alongside an opt-in `skipInitialDiff` flag.
-- **Detector-unblock events** (bomb plant/defuse, `roundSurvived`,
-  `headshotKillChanged`, weapon reload state, `phase_ends_in` as
-  number, `defuse_kit`) — targeted for v2.2.
+- **First-payload behavior**: the initial GSI payload diffs against an
+  empty `GameState`, producing spurious `0 → X` events on connect.
+  Fixing this changes observable behavior; deferred to v3 where it can
+  land alongside an opt-in `skipInitialDiff` flag.
+- **More events** (`roundSurvived`, `headshotKillChanged`, weapon
+  reload state, `phase_ends_in` as number, `defuse_kit`): a later 2.x.
 - **`authToken: string[]` support** (inspired by the older
-  `node-csgo-gsi` library) — new feature surface, needs design, v2.2.
-- **`tsconfig` `strict` family** (breaking for internal typings
-  likely to surface gaps in optional `Player`/`Weapon` fields) — v3.
-- **Default logger level change to `WARN`** — v3.
+  `node-csgo-gsi` library): new feature surface, needs design.
+- **Default logger level change to `WARN`**: v3.
 
 ---
 
