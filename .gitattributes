@@ -1,0 +1,12 @@
+# Line-ending policy: LF in the repository and in every checkout. The library is
+# edited from both Linux and Windows; without this a cross-OS round trip rewrites
+# whole files as CRLF churn.
+* text=auto eol=lf
+
+# Binaries: never touch, never diff as text.
+*.lockb binary
+*.png   binary
+*.ico   binary
+
+# Generated lockfile: keep it out of diffs.
+bun.lock -diff linguist-generated
