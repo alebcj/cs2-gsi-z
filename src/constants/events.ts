@@ -27,7 +27,7 @@ import { Vector3D } from "../models/helpers/Vector3D";
 import { ModelBase } from "../models/ModelBase";
 import { Player } from "../models/players/Player";
 import { Weapon } from "../models/Weapon";
-import { Activity, BombState, CountdownPhase, MapPhase, RoundPhase, RoundWinCondition, Team } from "./enums";
+import { Activity, BombState, CountdownPhase, MapPhase, RoundPhase, RoundWinCondition, StableBombState, Team } from "./enums";
 import { GRENADEID, STEAMID64 } from "./types";
 
 /**
@@ -45,9 +45,7 @@ import { GRENADEID, STEAMID64 } from "./types";
  * @property {string} started
  * @property {string} ended
  * @property {string} won
- * @property {string} bombPlantingStarted
- * @property {string} bombPlanted
- * @property {string} bombPlantFake
+ * @property {string} bombChanged
  */
 
 /**
@@ -87,6 +85,13 @@ export const EVENTS = /* * @type {GsiEvents} */ {
     started: "round:started",
     ended: "round:ended",
     won: "round:won",
+    /**
+     * `round.bomb` changed: `planted`, `exploded`, `defused`, or `null` when the
+     * key is absent (no bomb down, or a new round). This is the bomb signal a
+     * regular player receives. The `bomb:*` events read the top-level `bomb`
+     * block, which CS2 only sends to observers / GOTV.
+     */
+    bombChanged: "round:bombChanged",
   },
 
   player: {
@@ -229,6 +234,7 @@ export interface EventMap {
   "round:started": [];
   "round:ended": [{ winner: string | null | "unknown" }];
   "round:won": [comparisonDataString<string>];
+  "round:bombChanged": [{ previous: StableBombState | null; current: StableBombState | null }];
 
   "player:nameChanged": [comparisonDataString<string>];
   "player:clanChanged": [comparisonDataString<string>];

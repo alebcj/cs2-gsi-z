@@ -4,6 +4,23 @@ All notable changes to `cs2-gsi-z` are documented here. Format inspired
 by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`round:bombChanged` event** (`EVENTS.round.bombChanged`), carrying
+  `{ previous, current }` as `StableBombState | null` (`planted`,
+  `exploded`, `defused`, or `null` when no bomb is down). It reads
+  `round.bomb`, the bomb signal CS2 sends to a regular player. The
+  existing `bomb:*` events read the top-level `bomb` block, which CS2
+  only sends to observers / GOTV, so they never fired while playing
+  ([#5](https://github.com/alebcj/cs2-gsi-z/issues/5)). README now
+  documents both sources.
+
+### Fixed
+
+- The source compiles under `"strict": true` (six type-only changes).
+
 ## [2.2.0] — 2026-05-08
 
 ### Added

@@ -182,7 +182,7 @@ Each emitted event includes:
 
 **Map:** `nameChanged`, `phaseChanged`, `roundChanged`, `teamCTScoreChanged`, `teamTScoreChanged`, `currentSpectatorsChanged`, `souvenirsTotalChanged`, `roundWinsChanged`
 
-**Round:** `phaseChanged`, `started`, `ended`, `won`
+**Round:** `phaseChanged`, `started`, `ended`, `won`, `bombChanged`
 
 **Player:** `nameChanged`, `clanChanged`, `xpOverloadLevelChanged`, `steamidChanged`, `teamChanged`, `activityChanged`, `observerSlotChanged`, `spectargetChanged`, `positionChanged`, `forwardDirectionChanged`, `hpChanged`, `armorChanged`, `helmetChanged`, `flashedChanged`, `smokedChanged`, `burningChanged`, `moneyChanged`, `equipmentValueChanged`, `weaponChanged`, `ammoClipChanged`, `ammoReserveChanged`, `killsChanged`, `deathsChanged`, `assistsChanged`, `scoreChanged`, `mvpsChanged`
 
@@ -190,7 +190,7 @@ Each emitted event includes:
 
 **AllPlayers:** `joined`, `left`, `teamChanged`, `observerSlotChanged`, `positionChanged`, `forwardDirectionChanged`, `hpChanged`, `armorChanged`, `helmetChanged`, `flashedChanged`, `smokedChanged`, `burningChanged`, `moneyChanged`, `equipmentValueChanged`, `weaponChanged`, `ammoClipChanged`, `ammoReserveChanged`, `killsChanged`, `deathsChanged`, `assistsChanged`, `scoreChanged`, `mvpsChanged`
 
-**Bomb:** `stateChanged`, `positionChanged`, `playerChanged`
+**Bomb** (observer / GOTV only, see [Bomb events](#bomb-events)): `stateChanged`, `positionChanged`, `playerChanged`
 
 **Grenades:** `existenceChanged`, `positionChanged`, `velocityChanged`, `lifetimeChanged`, `effectTimeChanged`, `flamesChanged`
 
@@ -318,30 +318,37 @@ gsiService.on('map:nameChanged', ({ previous, current }) => {
 });
 ```
 
-### Log bomb state changes
+### Bomb events
+
+CS2 reports the bomb in two places, and which one you get depends on who is running the game:
+
+| Event | Source | Who receives it | Values |
+|---|---|---|---|
+| `round:bombChanged` | `round.bomb` | everyone, including a regular player | `planted`, `exploded`, `defused`, `null` |
+| `bomb:stateChanged`, `bomb:positionChanged`, `bomb:playerChanged` | top-level `bomb` block | observers / GOTV only | `carried`, `dropped`, `planting`, `planted`, `defusing`, `defused`, `exploded` |
+
+If you are playing (not spectating) and `bomb:stateChanged` never fires, that is why: use `round:bombChanged`.
+
+```ts
+import { StableBombState } from 'cs2-gsi-z';
+
+// Works while playing.
+gsiService.on('round:bombChanged', ({ previous, current }) => {
+  if (current === StableBombState.Planted) console.log('Bomb has been planted!');
+  if (current === StableBombState.Exploded) console.log('Bomb has exploded!');
+  if (current === StableBombState.Defused) console.log('Bomb has been defused!');
+  if (current === null) console.log('No bomb down (new round).');
+});
+```
+
 ```ts
 import { BombState } from 'cs2-gsi-z';
 
+// Observer / GOTV only: finer states plus position and carrier.
 gsiService.on('bomb:stateChanged', ({ previous, current }) => {
-  if (current === BombState.Defusing) {
-    console.log(`Bomb is being defused!`);
-  }
-
-  if (current === BombState.Planting) {
-    console.log(`Bomb is being planted!`);
-  }
-
-  if (current === BombState.Planted) {
-    console.log(`Bomb has been planted!`);
-  }
-
-  if (current === BombState.Exploded) {
-    console.log(`Bomb has exploded!`);
-  }
-
-  if (current === BombState.Carried) {
-    console.log(`Bomb is being carried by a player!`);
-  }
+  if (current === BombState.Planting) console.log('Bomb is being planted!');
+  if (current === BombState.Defusing) console.log('Bomb is being defused!');
+  if (current === BombState.Carried) console.log('Bomb is being carried by a player!');
 });
 ```
 

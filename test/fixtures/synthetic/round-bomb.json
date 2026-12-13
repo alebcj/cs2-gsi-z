@@ -1,0 +1,117 @@
+{
+  "name": "round-bomb",
+  "description": "round.bomb as a regular (non-observer) player receives it: absent while live, then planted, then exploded with the round over, then absent again on the next freezetime. No top-level bomb block, which CS2 only sends to observers. Used to verify RoundDiffer emits round:bombChanged (GitHub issue #5).",
+  "local_steamid": "76561198000000001",
+  "payloads": {
+    "live": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000000
+      },
+      "round": {
+        "phase": "live"
+      },
+      "map": {
+        "round": 5
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "local",
+        "team": "CT",
+        "activity": "playing"
+      }
+    },
+    "planted": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000030
+      },
+      "round": {
+        "phase": "live",
+        "bomb": "planted"
+      },
+      "map": {
+        "round": 5
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "local",
+        "team": "CT",
+        "activity": "playing"
+      }
+    },
+    "exploded": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000070
+      },
+      "round": {
+        "phase": "over",
+        "win_team": "T",
+        "bomb": "exploded"
+      },
+      "map": {
+        "round": 5
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "local",
+        "team": "CT",
+        "activity": "playing"
+      }
+    },
+    "defused": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000070
+      },
+      "round": {
+        "phase": "over",
+        "win_team": "CT",
+        "bomb": "defused"
+      },
+      "map": {
+        "round": 5
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "local",
+        "team": "CT",
+        "activity": "playing"
+      }
+    },
+    "freezetime_next": {
+      "provider": {
+        "name": "Counter-Strike: Global Offensive",
+        "appid": 730,
+        "version": 14000,
+        "steamid": "76561198000000001",
+        "timestamp": 1700000080
+      },
+      "round": {
+        "phase": "freezetime"
+      },
+      "map": {
+        "round": 6
+      },
+      "player": {
+        "steamid": "76561198000000001",
+        "name": "local",
+        "team": "CT",
+        "activity": "playing"
+      }
+    }
+  }
+}

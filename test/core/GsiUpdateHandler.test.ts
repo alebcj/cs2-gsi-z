@@ -13,6 +13,8 @@ import { loadFixture } from '../fixtures/loadFixture';
 const playerKill = loadFixture<'prev' | 'curr'>('player-kill');
 const roundFixture = loadFixture<'live' | 'over' | 'freezetime_next'>('round-phase-change');
 
+const bombFixture = loadFixture<'live' | 'planted' | 'exploded' | 'freezetime_next'>('round-bomb');
+
 function buildHandler() {
   const emitter = new EventEmitter<EventMap>();
   const differManager = new DifferManager();
@@ -52,6 +54,19 @@ describe('GsiUpdateHandler (end-to-end)', () => {
     // Expect exactly one transition live → over. Previous call was cleared.
     expect(onPhase).toHaveBeenCalledOnce();
     expect(onPhase.mock.calls[0][0].current).toBe('over');
+  });
+
+  it('reports the whole bomb sequence of a round through round:bombChanged', () => {
+    const { emitter, handler } = buildHandler();
+    const seen: Array<string | null> = [];
+    emitter.on(EVENTS.round.bombChanged, ({ current }) => seen.push(current));
+
+    handler.handle(bombFixture.payloads.live);
+    handler.handle(bombFixture.payloads.planted);
+    handler.handle(bombFixture.payloads.exploded);
+    handler.handle(bombFixture.payloads.freezetime_next);
+
+    expect(seen).toEqual(['planted', 'exploded', null]);
   });
 
   it('survives an empty payload without throwing', () => {

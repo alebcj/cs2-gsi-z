@@ -58,24 +58,16 @@ export class RoundDiffer extends DifferBase<Round> {
       this.logger.log(`Change of round number: ${prevRoundNumber} → ${currRoundNumber}`);
       this.emitWithContext(emitter, EVENTS.map.roundChanged, { previous: prevRoundNumber, current: currRoundNumber });
     }
-    
-    // // @ts-expect-error
-    // if (options.added?.round?.bomb === true) {
-    //   this.logger.log('Bomb planting started.');
-    //   this.emitWithContext(emitter, EVENTS.round.bombPlantingStarted, {});
-    // }
 
-    // const prevBomb = this.getFieldSafe('round.bomb', prev, this.previously);
-    // const currBomb = this.getFieldSafe('round.bomb', curr, this.added);
+    // `round.bomb` is the only bomb signal a regular (non-observer) player gets.
+    // Read it from the parsed states alone: the key disappears when no bomb is
+    // down, and that absence is a real transition back to null.
+    const prevBomb = prev?.round?.bomb ?? null;
+    const currBomb = curr?.round?.bomb ?? null;
 
-    // if (prevBomb !== currBomb) {
-    //   if (currBomb === 'planted') {
-    //     this.logger.log('Bomb planted.');
-    //     this.emitWithContext(emitter, EVENTS.round.bombPlanted, {});
-    //   } else if (!currBomb) {
-    //     this.logger.log('Bomb plant attempt failed.');
-    //     this.emitWithContext(emitter, EVENTS.round.bombPlantFake, {});
-    //   }
-    // }
+    if (prevBomb !== currBomb) {
+      this.logger.log(`Change of round bomb state: ${prevBomb} → ${currBomb}`);
+      this.emitWithContext(emitter, EVENTS.round.bombChanged, { previous: prevBomb, current: currBomb });
+    }
   }
 }

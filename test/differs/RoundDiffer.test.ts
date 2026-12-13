@@ -2,12 +2,22 @@ import { describe, it, expect, vi } from 'vitest';
 import { EventEmitter } from 'events';
 
 import { RoundDiffer } from '../../src/core/differs/RoundDiffer';
-import { RoundPhase } from '../../src/constants/enums';
+import { RoundPhase, StableBombState } from '../../src/constants/enums';
 import { EVENTS, type EventMap } from '../../src/constants/events';
 
 import { gameStateFrom, loadFixture } from '../fixtures/loadFixture';
 
 const roundFixture = loadFixture<'live' | 'over' | 'freezetime_next'>('round-phase-change');
+
+const bombFixture = loadFixture<'live' | 'planted' | 'exploded' | 'defused' | 'freezetime_next'>('round-bomb');
+
+function bombChanges(from: Parameters<typeof gameStateFrom<'live' | 'planted' | 'exploded' | 'defused' | 'freezetime_next'>>[1], to: typeof from) {
+  const emitter = new EventEmitter<EventMap>();
+  const onBomb = vi.fn();
+  emitter.on(EVENTS.round.bombChanged, onBomb);
+  new RoundDiffer().diff(gameStateFrom(bombFixture, from), gameStateFrom(bombFixture, to), emitter, {});
+  return onBomb;
+}
 
 describe('RoundDiffer', () => {
   describe('live → over transition', () => {
@@ -90,6 +100,36 @@ describe('RoundDiffer', () => {
 
       expect(onWon).toHaveBeenCalledOnce();
       expect(onWon).toHaveBeenCalledWith({ previous: 'T', current: null });
+    });
+  });
+
+  describe('round.bomb (regular player, no top-level bomb block)', () => {
+    it('emits round:bombChanged when the bomb is planted', () => {
+      const onBomb = bombChanges('live', 'planted');
+      expect(onBomb).toHaveBeenCalledOnce();
+      expect(onBomb).toHaveBeenCalledWith({ previous: null, current: StableBombState.Planted });
+    });
+
+    it('emits planted → exploded and planted → defused', () => {
+      expect(bombChanges('planted', 'exploded')).toHaveBeenCalledWith({
+        previous: StableBombState.Planted,
+        current: StableBombState.Exploded,
+      });
+      expect(bombChanges('planted', 'defused')).toHaveBeenCalledWith({
+        previous: StableBombState.Planted,
+        current: StableBombState.Defused,
+      });
+    });
+
+    it('emits a transition back to null when the next round drops the key', () => {
+      const onBomb = bombChanges('exploded', 'freezetime_next');
+      expect(onBomb).toHaveBeenCalledOnce();
+      expect(onBomb).toHaveBeenCalledWith({ previous: StableBombState.Exploded, current: null });
+    });
+
+    it('stays silent while the bomb state does not change', () => {
+      expect(bombChanges('planted', 'planted')).not.toHaveBeenCalled();
+      expect(bombChanges('live', 'live')).not.toHaveBeenCalled();
     });
   });
 
