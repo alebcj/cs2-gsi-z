@@ -42,7 +42,7 @@ export { isLocalPlayer, type HasSteamIds } from './utils/isLocalPlayer';
 
 // 🎯 Core - Differs
 export { DifferManager } from './core/differs/DifferManager';
-export { DifferBase } from './core/differs/DifferBase';
+export { DifferBase, type EmitterContext, type DiffOptions } from './core/differs/DifferBase';
 export { default_differs } from './core/differs/default_differs';
 
 // 🚀 Core - Handlers
