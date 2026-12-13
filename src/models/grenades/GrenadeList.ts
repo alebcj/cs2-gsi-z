@@ -27,7 +27,7 @@ export class GrenadeList extends ModelBase {
   }
 
   getById(id: number) {
-    return this.list[id];
+    return this.list[String(id) as GRENADEID];
   }
 
   getAllWithType(type: GrenadeType) {

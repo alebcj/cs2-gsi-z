@@ -1,7 +1,5 @@
 // src/utils/applyDelta.js
 
-import { ModelBase } from "../models/ModelBase";
-
 /**
  * Applies the "previously" block to the current game state,
  * reconstructing what the full previous state would have been.
@@ -37,7 +35,7 @@ function deepMerge<T extends Object>(target: T, source: any) {
     ) {
       deepMerge(targetValue, sourceValue);
     } else {
-      target[key as keyof ModelBase] = sourceValue as any;
+      (target as Record<string, unknown>)[key] = sourceValue;
     }
   }
 }

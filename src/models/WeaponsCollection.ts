@@ -1,5 +1,6 @@
 import { Weapon, type WeaponInput } from './Weapon';
 import { ModelBase } from './ModelBase';
+import type { WeaponType } from '../constants/enums';
 
 export type WeaponsCollectionInput = Record<string, WeaponInput>;
 
@@ -32,7 +33,7 @@ export class WeaponsCollection extends ModelBase {
     return this.list.some(w => w.isC4());
   }
 
-  getByType(type) {
+  getByType(type: WeaponType) {
     return this.list.filter(w => w.type === type);
   }
 

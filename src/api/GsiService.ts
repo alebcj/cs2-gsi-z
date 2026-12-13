@@ -131,10 +131,10 @@ export class GsiService extends EventEmitter<EventMap> {
    */
   onAny(callback: (eventName: keyof EventMap, ...args: any[]) => any) {
     const originalEmit = this.emit;
-    this.emit = function<EventMap>(eventName, ...args) {
+    this.emit = (function (this: GsiService, eventName: keyof EventMap, ...args: any[]): boolean {
       callback(eventName, ...args);
-      return originalEmit.apply(this, [eventName, ...args]);
-    };
+      return (originalEmit as (e: keyof EventMap, ...a: any[]) => boolean).apply(this, [eventName, ...args]);
+    }) as typeof this.emit;
   }
 
   /**

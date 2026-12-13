@@ -3,12 +3,13 @@
  * Adds serialization, cloning, and automatic comparison. */
 export abstract class ModelBase {
     toJSON(): string {
-      const result = {};
+      const result: Record<string, unknown> = {};
+      const self = this as Record<string, unknown>;
 
       for (const key of Object.keys(this)) {
-        const value = this[key];
-        if (value && typeof value.toSerializableObject === 'function') {
-          result[key] = value.toSerializableObject();
+        const value = self[key];
+        if (value && typeof (value as { toSerializableObject?: () => unknown }).toSerializableObject === 'function') {
+          result[key] = (value as { toSerializableObject: () => unknown }).toSerializableObject();
         } else {
           result[key] = value;
         }

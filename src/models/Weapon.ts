@@ -38,7 +38,7 @@ export class Weapon extends ModelBase {
     this.ammo_clip_max = this.validateNumberOrNull(data.ammo_clip_max);
     this.ammo_reserve = this.validateNumberOrNull(data.ammo_reserve);
 
-    const metadata = WeaponData[this.name] ?? {};
+    const metadata = (WeaponData as Record<string, { type: string; displayName: string } | undefined>)[this.name] ?? ({} as { type?: string; displayName?: string });
     this.type = stringToWeaponType(data.type);
     this.displayName = metadata.displayName ?? this.name;
   }
