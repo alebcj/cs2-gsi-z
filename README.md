@@ -1,121 +1,74 @@
-# 🎯 CS2-GSI-Z
+# cs2-gsi-z
 
 ![npm version](https://img.shields.io/npm/v/cs2-gsi-z)
 ![npm downloads](https://img.shields.io/npm/dm/cs2-gsi-z)
-![GitHub stars](https://img.shields.io/github/stars/alebcj/cs2-gsi-z)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)
 ![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
 
+An event-driven Game State Integration (GSI) library for Counter-Strike 2, written in TypeScript. It receives the JSON payloads CS2 posts to a local HTTP endpoint, keeps a parsed model of the game state, and emits a typed event for each field that changes.
 
-> A modern, modular, and event-driven Game State Integration (GSI) handler for **Counter-Strike 2**, built with bun.sh and intercompatible with Node.js.
+It is meant for HUDs, stream overlays, dashboards, match tooling and anything else that reacts to a live CS2 match. It runs on Node.js and Bun.
 
----
+> **Upgrading from 1.x?** 2.0 was a full TypeScript rewrite with new event payload shapes and a `DifferManager`-based extension model. See [`CHANGELOG.md`](./CHANGELOG.md).
 
-> ⚠️ **Upgrading from 1.x?** The 2.0 release was a full TypeScript rewrite with
-> new event payload shapes and a `DifferManager`-based extension model. See
-> [`CHANGELOG.md`](./CHANGELOG.md) for the migration checklist.
+## Contents
 
----
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [GSI configuration file](#gsi-configuration-file)
+- [How it works](#how-it-works)
+- [Events](#events)
+- [Things to know about GSI data](#things-to-know-about-gsi-data)
+- [Custom differs](#custom-differs)
+- [Logging](#logging)
+- [Requirements](#requirements)
+- [Contributing](#contributing)
+- [License](#license)
 
-## ⚡ 30-Second Setup
+## Installation
 
 ```bash
-bun add cs2-gsi-z   # or: npm install cs2-gsi-z
+npm install cs2-gsi-z
+# or
+bun add cs2-gsi-z
 ```
+
+Both ESM (`import`) and CommonJS (`require`) are supported. TypeScript declarations ship in the package; there is no separate `@types` install.
+
+## Quick start
 
 ```ts
 import { GsiService, EVENTS } from 'cs2-gsi-z';
 
 const gsi = new GsiService({ httpPort: 3000 });
+
 gsi.on(EVENTS.player.killsChanged, ({ previous, current }) => {
   console.log(`kills: ${previous} → ${current}`);
 });
+
 gsi.start();
 ```
 
-Then drop [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg) into your CS2 `cfg/` folder and launch the game. That's it.
+Then copy [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg) into your CS2 `cfg/` folder and start the game. CS2 begins posting game state to `http://localhost:3000`.
 
-See [Quick Start](#-quick-start) below for a generated-vs-static `.cfg` choice and more context, or jump to [Supported Events](#-supported-events) for the full event surface.
+## GSI configuration file
 
----
-
-## 📖 Project Overview
-
-`cs2-gsi-z` is an advanced event processing library for Counter-Strike 2 Game State Integration (GSI) data.
-It transforms raw GSI JSON updates into high-level, context-aware events, enabling developers to easily build real-time HUDs, dashboards, analytics systems, bots, or esports tools.
-
-Unlike traditional GSI listeners that emit low-level or noisy data, `cs2-gsi-z` structures and simplifies information, significantly reducing end-developer complexity.
-
----
-
-## ✨ Why CS2-GSI-Z?
-
-> “There are other GSI tools... why use this one?”
-
-| Feature                          | CS2-GSI-Z | Traditional GSI Handlers |
-|----------------------------------|:---------:|:-----------------------:|
-| Built for CS2 from scratch       | ✅        | ❌ (often CS:GO ports)  |
-| Modular differ-based architecture| ✅        | ❌ (monolithic parsing) |
-| Delta (`previously`/`added`) support| ✅      | ❌                   |
-| Granular, high-level events       | ✅        | ❌ (raw dumps)         |
-| Dynamic differ extension         | ✅        | ❌                   |
-
-
-Whether you're building a companion HUD, tournament backend, stream overlay, or an esports analytics dashboard — **this is the toolkit designed for you**.
-
----
-
-## 🚀 Key Features
-
-- **🌟 Structured, Context-Aware Events**  
-  > **Problem Solved:** No need to manually parse complex GSI dumps.
-  > **Benefit:** Focus immediately on meaningful gameplay changes.
-
-- **🧩 Modular Differ System**  
-  > **Problem Solved:** Avoids tangled monolithic update handlers.
-  > **Benefit:** Easier maintenance, faster extension, safer upgrades.
-
-- **✨ Delta-Aware Processing**  
-  > **Problem Solved:** Deep-cloning and manual patching are error-prone.
-  > **Benefit:** Fast, reliable diff calculation with minimal memory footprint.
-
-- **🔀 Dynamic Diff Manager**  
-  > **Problem Solved:** Hardcoding all diffs upfront limits flexibility.
-  > **Benefit:** Extend or replace behaviors easily at runtime.
-
-- **🎯 Flexible Event Subscription**  
-  > **Problem Solved:** Handling noisy events on the client.
-  > **Benefit:** Listen only to what matters, improving performance.
-
-- **💪 Optimized for Real-Time Systems**  
-  > **Problem Solved:** Raw GSI processing can cause lags or instability.
-  > **Benefit:** Low-latency, high-frequency event handling.
-
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-To receive data from CS2 you need a Game State Integration (GSI) configuration file in:
+CS2 only sends data to endpoints listed in a Game State Integration config file, placed in:
 
 ```
 Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg/
 ```
 
-The filename must start with `gamestate_integration_` and end with `.cfg`.
+The filename must start with `gamestate_integration_` and end with `.cfg`. CS2 reads the folder at launch, so restart the game after adding or changing a file. Reference: [Valve Developer Wiki, Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration).
 
-*Reference: [Valve Developer Wiki — Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration)*
+There are two ways to get one:
 
-**Option 1 — Static copy-paste (fastest):**
+**Copy the static file.** [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg) enables every data block and points at `http://localhost:3000`.
 
-Copy [`examples/gamestate_integration_cs2-gsi-z.cfg`](./examples/gamestate_integration_cs2-gsi-z.cfg) from this repo into your CS2 `cfg/` folder. Done — next CS2 launch starts posting GSI data to `http://localhost:3000`.
-
-**Option 2 — Generate at runtime:**
+**Generate it.** `GSIConfigWriter.generate()` returns the same content as a string, with the name and URI you pass:
 
 ```ts
+import { writeFileSync } from 'node:fs';
 import { GSIConfigWriter } from 'cs2-gsi-z';
 
 const cfg = GSIConfigWriter.generate({
@@ -123,104 +76,77 @@ const cfg = GSIConfigWriter.generate({
   uri: 'http://localhost:3000',
 });
 
-// GSIConfigWriter returns the .cfg content as a string — write it to disk
-// at a location of your choice, then move it into the CS2 cfg directory.
+writeFileSync('gamestate_integration_cs2-gsi-z.cfg', cfg);
+// Move the file into the CS2 cfg directory.
 ```
 
-### Installation
+## How it works
 
-```bash
-# Using bun
-bun add cs2-gsi-z
+For each payload CS2 sends, the library:
 
-# Using npm
-npm install cs2-gsi-z
-```
+1. Parses it into a `GameState` model (camelCase properties, enums, typed IDs).
+2. Runs a set of differs, one per domain (map, round, player, bomb, grenades and so on), comparing the new state with the previous one.
+3. Emits one event for each field that changed.
 
-Both ESM (`import`) and CommonJS (`require`) are supported. TypeScript declarations ship in the package; there is no separate `@types` install.
-
-### Basic Usage
+Change events carry the old and the new value:
 
 ```ts
-import { GsiService, EVENTS } from 'cs2-gsi-z';
+{ previous: <previous value>, current: <current value> }
+```
 
-const gsiService = new GsiService({
-  httpPort: 3000
+`GsiService` is a typed `EventEmitter`: event names and payloads are checked by TypeScript, whether you use the `EVENTS` constants or the string names (`'player:hpChanged'`).
+
+## Events
+
+Event names follow `<domain>:<event>`. The `EVENTS` constant mirrors the list below, e.g. `EVENTS.round.phaseChanged` is `'round:phaseChanged'`.
+
+| Domain | Events |
+|---|---|
+| Service | `stateUpdate` (the full parsed `GameState` after every tick, see [Full state on every tick](#full-state-on-every-tick)) |
+| `provider` | `nameChanged`, `timestampChanged` |
+| `map` | `nameChanged`, `phaseChanged`, `roundChanged`, `teamCTScoreChanged`, `teamTScoreChanged`, `currentSpectatorsChanged`, `souvenirsTotalChanged`, `roundWinsChanged` |
+| `round` | `phaseChanged`, `started`, `ended`, `won`, `bombChanged` |
+| `player` | `nameChanged`, `clanChanged`, `xpOverloadLevelChanged`, `steamidChanged`, `teamChanged`, `activityChanged`, `observerSlotChanged`, `spectargetChanged`, `positionChanged`, `forwardDirectionChanged`, `hpChanged`, `armorChanged`, `helmetChanged`, `flashedChanged`, `smokedChanged`, `burningChanged`, `moneyChanged`, `equipmentValueChanged`, `weaponChanged`, `ammoClipChanged`, `ammoReserveChanged`, `killsChanged`, `deathsChanged`, `assistsChanged`, `scoreChanged`, `mvpsChanged` |
+| `phaseCountdowns` | `phaseChanged`, `phaseEndsInChanged` |
+| `allPlayers` | `joined`, `left`, `teamChanged`, `observerSlotChanged`, `positionChanged`, `forwardDirectionChanged`, `hpChanged`, `armorChanged`, `helmetChanged`, `flashedChanged`, `smokedChanged`, `burningChanged`, `moneyChanged`, `equipmentValueChanged`, `weaponChanged`, `ammoClipChanged`, `ammoReserveChanged`, `killsChanged`, `deathsChanged`, `assistsChanged`, `scoreChanged`, `mvpsChanged` |
+| `bomb` | `stateChanged`, `positionChanged`, `playerChanged` (observer / GOTV only, see [Bomb events](#bomb-events)) |
+| `grenades` | `existenceChanged`, `positionChanged`, `velocityChanged`, `lifetimeChanged`, `effectTimeChanged`, `flamesChanged` |
+
+```ts
+gsi.on('player:hpChanged', ({ previous, current }) => {
+  console.log(`HP: ${previous} → ${current}`);
 });
 
-gsiService.start();
-
-gsiService.on(EVENTS.player.weaponChanged, (payload) => {
-  console.log(`weapon changed:`, payload);
+gsi.on('map:nameChanged', ({ previous, current }) => {
+  console.log(`Map: ${previous} → ${current}`);
 });
 ```
 
----
+### Per-player and per-grenade subscriptions
 
-## 📈 Event Model
-
-When a new GSI payload is received, `cs2-gsi-z`:
-
-1. 🔄 Applies delta changes efficiently.
-2. 🔀 Detects relevant modifications via differs.
-3. 💪 Emits structured, context-aware events.
-
-Each emitted event includes:
+`allPlayers` and `grenades` events can be scoped to one entity by appending `@` and the player's SteamID64 or the grenade ID:
 
 ```ts
-{
-  previous: <previous value>,
-  current: <current value>
-}
-```
-
----
-
-## 🔖 Supported Events
-
-**Service:** `stateUpdate` (the full parsed `GameState` after every tick, see [Full state on every tick](#full-state-on-every-tick))
-
-**Provider:** `nameChanged`, `timestampChanged`
-
-**Map:** `nameChanged`, `phaseChanged`, `roundChanged`, `teamCTScoreChanged`, `teamTScoreChanged`, `currentSpectatorsChanged`, `souvenirsTotalChanged`, `roundWinsChanged`
-
-**Round:** `phaseChanged`, `started`, `ended`, `won`, `bombChanged`
-
-**Player:** `nameChanged`, `clanChanged`, `xpOverloadLevelChanged`, `steamidChanged`, `teamChanged`, `activityChanged`, `observerSlotChanged`, `spectargetChanged`, `positionChanged`, `forwardDirectionChanged`, `hpChanged`, `armorChanged`, `helmetChanged`, `flashedChanged`, `smokedChanged`, `burningChanged`, `moneyChanged`, `equipmentValueChanged`, `weaponChanged`, `ammoClipChanged`, `ammoReserveChanged`, `killsChanged`, `deathsChanged`, `assistsChanged`, `scoreChanged`, `mvpsChanged`
-
-**PhaseCountdowns:** `phaseChanged`, `phaseEndsInChanged`
-
-**AllPlayers:** `joined`, `left`, `teamChanged`, `observerSlotChanged`, `positionChanged`, `forwardDirectionChanged`, `hpChanged`, `armorChanged`, `helmetChanged`, `flashedChanged`, `smokedChanged`, `burningChanged`, `moneyChanged`, `equipmentValueChanged`, `weaponChanged`, `ammoClipChanged`, `ammoReserveChanged`, `killsChanged`, `deathsChanged`, `assistsChanged`, `scoreChanged`, `mvpsChanged`
-
-**Bomb** (observer / GOTV only, see [Bomb events](#bomb-events)): `stateChanged`, `positionChanged`, `playerChanged`
-
-**Grenades:** `existenceChanged`, `positionChanged`, `velocityChanged`, `lifetimeChanged`, `effectTimeChanged`, `flamesChanged`
-
-You can further implement your own differs using the `DifferBase` class shown in the [Extending with Custom Differs](#-extending-with-custom-differs) section.
-
-You can also subscribe to specific players or grenades by appending `@` followed by the player's SteamID64 or grenade ID:
-
-```ts
-// Fires for any player's kill count changing.
+// Any player's kill count.
 gsi.on(EVENTS.allPlayers.killsChanged, (steamid, { previous, current }) => {
   console.log(`${steamid}: ${previous} → ${current}`);
 });
 
-// Fires only when this specific player's kill count changes.
+// One specific player's kill count.
 gsi.on(`${EVENTS.allPlayers.killsChanged}@76561198000000001`, ({ previous, current }) => {
   console.log(`tracked player: ${previous} → ${current}`);
 });
 ```
 
----
+## Things to know about GSI data
 
-## 🔐 GSI semantics you need to know
+GSI has a few behaviours that are easy to get wrong. These are the ones that matter most.
 
-### The `player.*` events report the *observed* player, not the local one
+### `player` is the observed player, not always you
 
-When you die, spectate, or enter freezetime, the CS2 HUD cycles through teammates — and every camera flip mutates the entire `player.*` block. A naive consumer that reacts to `player:killsChanged` as "local player got a kill" will fire on every flip and record impossible 17+ kill streaks.
+When you die, spectate, or sit in freezetime, the CS2 HUD cycles through teammates, and every camera switch replaces the whole `player` block with someone else's data. Code that treats `player:killsChanged` as "I got a kill" fires on every switch and records kill streaks that never happened.
 
-Use the exported `isLocalPlayer()` helper to guard every reaction that assumes `player` is local:
+Use `isLocalPlayer()` to guard anything that assumes `player` is the local player:
 
 ```ts
 import { GsiService, EVENTS, isLocalPlayer } from 'cs2-gsi-z';
@@ -228,18 +154,50 @@ import { GsiService, EVENTS, isLocalPlayer } from 'cs2-gsi-z';
 const gsi = new GsiService();
 let lastLocal = true;
 
-// The raw-payload escape hatch (see next section) is the easiest way to
-// keep a current "is the HUD showing me?" signal.
 gsi.listener.on('gsiUpdate', (raw) => {
   lastLocal = isLocalPlayer(raw);
 });
 
 gsi.on(EVENTS.player.killsChanged, ({ previous, current }) => {
-  if (!lastLocal) return; // observer flip, not our kill
+  if (!lastLocal) return; // camera switch, not our kill
   handleLocalKill(previous, current);
 });
 
 gsi.start();
+```
+
+### Bomb events
+
+CS2 reports the bomb in two places, and which one you receive depends on how you are connected:
+
+| Event | Source | Who receives it | Values |
+|---|---|---|---|
+| `round:bombChanged` | `round.bomb` | everyone, including a regular player | `planted`, `exploded`, `defused`, `null` |
+| `bomb:stateChanged`, `bomb:positionChanged`, `bomb:playerChanged` | top-level `bomb` block | observers / GOTV only | `carried`, `dropped`, `planting`, `planted`, `defusing`, `defused`, `exploded` |
+
+If you are playing (not spectating) and `bomb:stateChanged` never fires, this is why. Use `round:bombChanged`:
+
+```ts
+import { StableBombState } from 'cs2-gsi-z';
+
+gsi.on('round:bombChanged', ({ previous, current }) => {
+  if (current === StableBombState.Planted) console.log('Bomb planted');
+  if (current === StableBombState.Exploded) console.log('Bomb exploded');
+  if (current === StableBombState.Defused) console.log('Bomb defused');
+  if (current === null) console.log('No bomb down (new round)');
+});
+```
+
+As an observer you also get the finer states, the position and the carrier:
+
+```ts
+import { BombState } from 'cs2-gsi-z';
+
+gsi.on('bomb:stateChanged', ({ previous, current }) => {
+  if (current === BombState.Planting) console.log('Bomb is being planted');
+  if (current === BombState.Defusing) console.log('Bomb is being defused');
+  if (current === BombState.Carried) console.log('Bomb picked up');
+});
 ```
 
 ### Full state on every tick
@@ -264,47 +222,24 @@ const snapshot = gsi.getCurrentState();
 
 `getCurrentState()` never returns `null`: before the first payload arrives it returns an empty, default-initialized state.
 
-Prefer this over the raw payload below. The raw JSON keeps Valve's snake_case names (`match_stats`, `team_ct`, `equip_value`), so reading camelCase properties off it silently gives you `undefined`.
+Prefer this over the raw payload described next. The raw JSON keeps Valve's snake_case names (`match_stats`, `team_ct`, `equip_value`), so reading camelCase properties off it silently gives you `undefined`.
 
-### Escape hatch: raw GSI payload access
+### Raw payload access
 
-Sometimes you need to read a field the library doesn't surface yet, or you need the exact JSON Valve sent. The HTTP listener is exposed as `gsi.listener`:
+When you need a field the library does not model yet, or the exact JSON Valve sent, the HTTP listener is available as `gsi.listener`:
 
 ```ts
-import { GsiService } from 'cs2-gsi-z';
-
-const gsi = new GsiService();
-
 gsi.listener.on('gsiUpdate', (raw) => {
-  // raw is the full parsed GSI payload Valve just POSTed.
-  // Good for: debugging, logging sessions, reading fields the differs
-  // haven't been taught about yet, or implementing your own detector.
+  // The payload exactly as CS2 posted it.
   console.log(raw.phase_countdowns?.phase_ends_in);
 });
-
-gsi.start();
 ```
 
-If you find yourself reaching for this often for a specific field, consider [writing a custom differ](#-extending-with-custom-differs) — it makes the value a first-class event.
+If you keep reaching for the same field, consider [a custom differ](#custom-differs), which turns it into a regular event.
 
----
+## Custom differs
 
-## 🔢 Differs and Diff Manager
-
-Each differ handles one domain: map, round, player, etc.
-
-The `DifferManager`:
-- Manages active differs
-- Calls them on each GSI update
-- Emits clean events when changes are detected
-
-> Extend or replace differs without touching core functionality.
-
----
-
-## 🎯 Extending with Custom Differs
-
-Register your own differ easily. `differManager` is `public readonly` on the service — you can call `.register(...)` at any time before `.start()`:
+Each differ handles one domain and is called on every update by the service's `DifferManager`. You can add your own by extending `DifferBase` and registering it before `start()`:
 
 ```ts
 import { GsiService, DifferBase, type GameState, type EmitterContext } from 'cs2-gsi-z';
@@ -326,73 +261,7 @@ gsi.differManager.register(new MyCustomDiffer());
 gsi.start();
 ```
 
----
-
-## 🔹 Examples
-
-### Log Health Changes
-```ts
-gsiService.on('player:hpChanged', ({ previous, current }) => {
-  console.log(`HP: ${previous} → ${current}`);
-});
-```
-
-### Log Map Changes
-```ts
-gsiService.on('map:nameChanged', ({ previous, current }) => {
-  console.log(`Map: ${previous} → ${current}`);
-});
-```
-
-### Bomb events
-
-CS2 reports the bomb in two places, and which one you get depends on who is running the game:
-
-| Event | Source | Who receives it | Values |
-|---|---|---|---|
-| `round:bombChanged` | `round.bomb` | everyone, including a regular player | `planted`, `exploded`, `defused`, `null` |
-| `bomb:stateChanged`, `bomb:positionChanged`, `bomb:playerChanged` | top-level `bomb` block | observers / GOTV only | `carried`, `dropped`, `planting`, `planted`, `defusing`, `defused`, `exploded` |
-
-If you are playing (not spectating) and `bomb:stateChanged` never fires, that is why: use `round:bombChanged`.
-
-```ts
-import { StableBombState } from 'cs2-gsi-z';
-
-// Works while playing.
-gsiService.on('round:bombChanged', ({ previous, current }) => {
-  if (current === StableBombState.Planted) console.log('Bomb has been planted!');
-  if (current === StableBombState.Exploded) console.log('Bomb has exploded!');
-  if (current === StableBombState.Defused) console.log('Bomb has been defused!');
-  if (current === null) console.log('No bomb down (new round).');
-});
-```
-
-```ts
-import { BombState } from 'cs2-gsi-z';
-
-// Observer / GOTV only: finer states plus position and carrier.
-gsiService.on('bomb:stateChanged', ({ previous, current }) => {
-  if (current === BombState.Planting) console.log('Bomb is being planted!');
-  if (current === BombState.Defusing) console.log('Bomb is being defused!');
-  if (current === BombState.Carried) console.log('Bomb is being carried by a player!');
-});
-```
-
----
-
-## 🌐 Use Cases
-
-- 🏋️ Live HUDs for players and spectators
-- 🌍 Stream overlays with real-time updates
-- 📊 Tournament backends and dashboards
-- 👾 Automated bots reacting to events
-- 📘 Esports analytics and match reviews
-- 💪 Coaching and training tools
-
-
----
-
-## 🔈 Logging
+## Logging
 
 The library logs at `INFO` by default, which includes a line per detected change. Change the level at runtime with one call; it applies to the listener, the update handler and every differ:
 
@@ -403,36 +272,24 @@ const gsi = new GsiService();
 gsi.setLogLevel(LEVELS.WARN); // ERROR, WARN, INFO or VERBOSE
 ```
 
----
+## Requirements
 
-## 🔹 Requirements
+- Node.js 18 or later, or Bun 1.0 or later.
+- Counter-Strike 2 with a GSI configuration file installed (see above).
 
-- **Node.js** v18+ / **bun.sh** v1.0.0+
-- Support for `async/await`, optional chaining (`?.`), and ES Modules.
+## Contributing
 
----
+Issues and pull requests are welcome. See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the development setup and the test requirements for new events.
 
-## 🧳 Contributing
+## Acknowledgments
 
-Pull requests, ideas, and feedback are welcome!
-If you are using `cs2-gsi-z` for your tools, streams, or projects, feel free to share and contribute back.
+- Valve, for the Game State Integration API.
+- Everyone who has reported issues and contributed fixes.
 
----
+## License
 
-## 🙏 Acknowledgments
-
-• Valve Corporation for the CS Game State Integration API
-
-• CS community for inspiration and feedback
+MIT. See [`LICENSE`](./LICENSE).
 
 ---
 
-## 🔒 License
-
-Distributed under the **MIT License**. See [LICENSE](./LICENSE) for full text.
-
-
-
-
-
-_*Made with ❤️ for the CS2 community*_
+_Made with ❤️ for the CS2 community_

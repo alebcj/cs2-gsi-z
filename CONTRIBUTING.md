@@ -65,7 +65,7 @@ bun run record
 
 1. The recorder listens on `http://localhost:3000` and appends every
    POST body to `test/fixtures/recordings/session-<iso-timestamp>.jsonl`.
-2. Point CS2 at that URL (see the Quick Start in the README).
+2. Point CS2 at that URL (see "GSI configuration file" in the README).
 3. Play a match (or `playdemo` a `.dem` file).
 4. Stop the recorder with `Ctrl+C`.
 5. Either reference the recorded session from a test, or trim it down
