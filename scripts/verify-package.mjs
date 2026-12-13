@@ -15,7 +15,11 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tsc = join(root, 'node_modules', 'typescript', 'bin', 'tsc');
 const work = mkdtempSync(join(tmpdir(), 'cs2-gsi-z-pack-'));
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: 'pipe', encoding: 'utf8' });
+// Nested npm calls must not inherit the caller's npm settings: under
+// `npm publish --dry-run` the inherited dry-run flag makes `npm pack` write
+// no tarball at all.
+const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^npm_/i.test(key)));
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, env, stdio: 'pipe', encoding: 'utf8' });
 
 let failed = false;
 const check = (label, fn) => {
